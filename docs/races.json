@@ -31,7 +31,7 @@
 "6K",
 "21K",
 "10K",
-"4K"
+"5K"
 ],
 "signup_start": "2026-04-24",
 "deadline": "2026-10-18",
@@ -383,9 +383,10 @@
 "11K",
 "5K",
 "3.5K",
-"21K",
-"10K",
-"5K"
+"42.195K",
+"21.0975K",
+"12K",
+"3K"
 ],
 "signup_start": "2026-09-11",
 "deadline": "2026-10-11",
@@ -2164,6 +2165,25 @@
 "venue": "北竿綜合運動場(連江縣北竿鄉)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13257"
+},
+{
+"cid": "13284",
+"name": "2027東海大學故事盃馬拉松",
+"start": "2027-03-20",
+"end": "2027-03-21",
+"place": "臺中市",
+"distances": [
+"21K",
+"8.4K",
+"4.2K"
+],
+"signup_start": null,
+"deadline": null,
+"status": "報名時間未定",
+"organizer": "東海大學台中校友會",
+"venue": "臺中東海大學-東海湖東側草坪（臺中市西屯區台灣大道四段1727號）",
+"course": {},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13284"
 },
 {
 "cid": "13194",
