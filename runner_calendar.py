@@ -67,7 +67,9 @@ def fetch(url: str = SOURCE_URL) -> str:
 
 # ---------- 解析 ----------
 
-_ROW_SPLIT = re.compile(r'class="competition-list-row"')
+# 一般列是 class="competition-list-row",廣告列是 class="competition-list-row ad-row"。
+# 兩種都要切開,否則廣告列的距離標籤會黏到前一場賽事;切開後再跳過 ad-row。
+_ROW_SPLIT = re.compile(r'class="competition-list-row(?=[" ])')
 _CID = re.compile(r"act=info&cid=(\d+)")
 # 運動筆記內嵌的 Google Calendar 連結帶乾淨日期: dates=YYYYMMDD/YYYYMMDD
 _GCAL_DATES = re.compile(r"dates=(\d{8})/(\d{8})")
@@ -110,6 +112,8 @@ def parse(html: str) -> list[Race]:
     rows = _ROW_SPLIT.split(html)[1:]  # 第一段是表頭前綴
     races: list[Race] = []
     for row in rows:
+        if "ad-row" in row.split('"', 1)[0]:  # 本列 class 屬性的剩餘部分
+            continue
         cid_m = _CID.search(row)
         dates_m = _GCAL_DATES.search(row)
         name_m = _NAME.search(row)
@@ -121,11 +125,12 @@ def parse(html: str) -> list[Race]:
         place = ""
         if (pm := _PLACE.search(row)):
             place = html_lib.unescape(pm.group(1)).strip()
-        distances = [
+        # 去重但保留順序
+        distances = list(dict.fromkeys(
             html_lib.unescape(d).strip()
             for d in _DISTANCE.findall(row)
             if d.strip()
-        ]
+        ))
         status = ""
         if (sm := _STATUS.search(row)):
             status = html_lib.unescape(sm.group(1)).strip()
@@ -149,6 +154,29 @@ def parse(html: str) -> list[Race]:
             )
         )
     return races
+
+
+# ---------- 寫檔前的健康檢查 ----------
+
+# 本次解析數低於上次 races.json 的這個比例 → 視為來源改版/被擋
+MIN_RATIO_VS_PREVIOUS = 0.5
+
+
+def sanity_check(races: list[Race], prev_count: int) -> list[str]:
+    """回傳問題清單;空清單代表可以寫檔。"""
+    problems: list[str] = []
+    if prev_count and len(races) < prev_count * MIN_RATIO_VS_PREVIOUS:
+        problems.append(
+            f"賽事數 {len(races)} 低於上次 {prev_count} 的 "
+            f"{MIN_RATIO_VS_PREVIOUS:.0%}"
+        )
+    for r in races:
+        missing = [k for k in ("cid", "name", "url") if not getattr(r, k)]
+        if not (r.start and r.end):
+            missing.append("start/end")
+        if missing:
+            problems.append(f"cid={r.cid or '?'} 缺欄位: {', '.join(missing)}")
+    return problems
 
 
 # ---------- 詳情頁補抓報名開始/截止 ----------
@@ -493,8 +521,15 @@ def main(argv: list[str]) -> int:
         )
         return 1
 
+    cache = load_enrich_cache()
+    problems = sanity_check(all_races, prev_count=len(cache))
+    if problems:
+        print("❌ 健康檢查失敗,中止,不覆蓋現有 races.json/ics:", file=sys.stderr)
+        for p in problems[:20]:
+            print(f"  - {p}", file=sys.stderr)
+        return 1
+
     if not args.fast:
-        cache = load_enrich_cache()
         need = []
         for r in all_races:
             c = cache.get(r.cid)
