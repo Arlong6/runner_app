@@ -1,0 +1,73 @@
+"""解析器單元測試(純標準函式庫):python3 -m unittest discover -s tests"""
+import os
+import sys
+import unittest
+from datetime import date
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import runner_calendar as rc  # noqa: E402
+
+
+def _row(cid, name, dates, distances, cls="competition-list-row"):
+    tags = "".join(
+        f'<div class="event-item event_item" data-x="1">{d}</div>' for d in distances
+    )
+    return (
+        f'<div class="{cls}">'
+        f'<a href="https://calendar.google.com/?dates={dates}">gcal</a>'
+        f'<div class="competition-name"><a href="/index.php?q=competition&act=info&cid={cid}">{name}</a></div>'
+        f'<div class="competition-place"><span>新北市</span></div>'
+        f"{tags}"
+        f'<div class="competition-status"><span>12-01截止</span></div>'
+        "</div>"
+    )
+
+
+FIXTURE = (
+    "<html><body><div class='header'>表頭</div>"
+    + _row("13046", "新北耶誕接力", "20261220/20261220", ["24.7K"])
+    + _row("99999", "贊助廣告馬拉松", "20261227/20261227",
+           ["42.195K", "21.0975K"], cls="competition-list-row ad-row")
+    + _row("13050", "下一場路跑", "20261231/20261231", ["10K", "10K", "5K"])
+    + "</body></html>"
+)
+
+
+class ParseTest(unittest.TestCase):
+    def setUp(self):
+        self.races = {r.cid: r for r in rc.parse(FIXTURE)}
+
+    def test_ad_row_distances_not_merged_into_previous_race(self):
+        self.assertEqual(self.races["13046"].distances, ["24.7K"])
+
+    def test_ad_row_skipped(self):
+        self.assertNotIn("99999", self.races)
+        self.assertEqual(set(self.races), {"13046", "13050"})
+
+    def test_distances_deduplicated_in_order(self):
+        self.assertEqual(self.races["13050"].distances, ["10K", "5K"])
+        self.assertEqual(self.races["13046"].start, date(2026, 12, 20))
+
+
+class SanityCheckTest(unittest.TestCase):
+    def _races(self, n):
+        return [
+            rc.Race(cid=str(i), name=f"r{i}", start=date(2026, 1, 1),
+                    end=date(2026, 1, 1), url="u")
+            for i in range(n)
+        ]
+
+    def test_ok(self):
+        self.assertEqual(rc.sanity_check(self._races(100), prev_count=150), [])
+
+    def test_sharp_drop_fails(self):
+        self.assertTrue(rc.sanity_check(self._races(60), prev_count=150))
+
+    def test_missing_field_fails(self):
+        races = self._races(100)
+        races[3].name = ""
+        self.assertTrue(rc.sanity_check(races, prev_count=100))
+
+
+if __name__ == "__main__":
+    unittest.main()
