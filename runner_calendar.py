@@ -38,6 +38,8 @@ USER_AGENT = (
 SIGNUP_REMIND_DAYS = 7
 # 每次最多新抓的詳情頁數(增量快取 + 上限,避免被運動筆記 Cloudflare 擋)
 DETAIL_CAP = 45
+# 未截止賽事每隔幾天重抓一次詳情頁(主辦方可能改報名日)
+REFRESH_DAYS = 3
 
 
 @dataclass
@@ -55,6 +57,7 @@ class Race:
     venue: str = ""
     course: dict = field(default_factory=dict)
     url: str = ""
+    detail_checked: date | None = None  # 上次成功抓詳情頁的日期
 
 
 # ---------- 抓取 ----------
@@ -192,17 +195,20 @@ _ORGANIZER = re.compile(
 _VENUE = re.compile(r'maps/place/([^"]+)"[^>]*google-map')
 
 
-def _fetch_detail(r: Race) -> None:
-    """抓單場詳情頁,補上報名開始日 + 更精確截止日 + 主辦單位。失敗就保留原樣。"""
+def _fetch_detail(r: Race) -> bool:
+    """抓單場詳情頁,補上報名開始日 + 更精確截止日 + 主辦單位。失敗就保留原樣。
+    抓到並解析出任一欄位回 True,否則 False。"""
     try:
         html = fetch(r.url)
     except Exception:
-        return
+        return False
+    ok = False
     m = _SIGNUP_RANGE.search(html)
     if m:
         try:
             r.signup_start = date(int(m[1]), int(m[2]), int(m[3]))
             r.signup_deadline = date(int(m[4]), int(m[5]), int(m[6]))
+            ok = True
         except ValueError:
             pass
     om = _ORGANIZER.search(html)
@@ -210,20 +216,62 @@ def _fetch_detail(r: Race) -> None:
         org = html_lib.unescape(re.sub(r"<[^>]+>", "", om.group(1))).strip()
         if org:
             r.organizer = org
+            ok = True
     vm = _VENUE.search(html)
     if vm:
         venue = html_lib.unescape(vm.group(1)).strip()
         if venue:
             r.venue = venue
+            ok = True
+    return ok
 
 
-def enrich_signup_dates(races: list[Race], workers: int = 8) -> None:
-    """多線程補抓詳情頁的報名開始~截止日(只處理運動筆記來源的場次)。"""
+def enrich_signup_dates(
+    races: list[Race], workers: int = 8, today: date | None = None
+) -> None:
+    """多線程補抓詳情頁的報名開始~截止日(只處理運動筆記來源的場次)。
+    成功抓取者 detail_checked 設為 today。"""
     targets = [r for r in races if "running.biji.co" in r.url]
     if not targets:
         return
+    today = today or date.today()
+
+    def work(r: Race) -> None:
+        if _fetch_detail(r):
+            r.detail_checked = today
+
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        list(ex.map(_fetch_detail, targets))
+        list(ex.map(work, targets))
+
+
+def select_detail_targets(
+    races: list[Race],
+    cache: dict,
+    today: date,
+    cap: int = DETAIL_CAP,
+    refresh_days: int = REFRESH_DAYS,
+) -> list[Race]:
+    """挑本次要抓詳情頁的場次:無起點(未完整抓過)者,或未截止且超過
+    refresh_days 沒檢查者。無起點者優先,其次 detail_checked 最舊,最多 cap 場。"""
+    picked: list[tuple[bool, date, Race]] = []
+    for r in races:
+        c = cache.get(r.cid) or {}
+        has_venue = bool(r.venue or c.get("venue"))
+        checked = r.detail_checked
+        if checked is None and c.get("detail_checked"):
+            checked = date.fromisoformat(c["detail_checked"])
+        if has_venue:
+            deadline = r.signup_deadline
+            if deadline is None and c.get("deadline"):
+                deadline = date.fromisoformat(c["deadline"])
+            is_open = r.start >= today and (deadline is None or deadline >= today)
+            if not is_open:
+                continue
+            if checked is not None and (today - checked).days < refresh_days:
+                continue
+        picked.append((has_venue, checked or date.min, r))
+    picked.sort(key=lambda t: (t[0], t[1]))  # sorted 為穩定排序
+    return [r for _, _, r in picked[:cap]]
 
 
 def load_enrich_cache(path: str = "docs/races.json") -> dict:
@@ -243,6 +291,8 @@ def _apply_cache(r: Race, c: dict) -> None:
         r.signup_deadline = date.fromisoformat(c["deadline"])
     r.organizer = c.get("organizer") or r.organizer
     r.venue = c.get("venue") or r.venue
+    if c.get("detail_checked"):
+        r.detail_checked = date.fromisoformat(c["detail_checked"])
 
 
 # ---------- 產生 ICS ----------
@@ -395,6 +445,7 @@ def races_to_json(races: list[Race]) -> str:
             "venue": r.venue,
             "course": r.course,
             "url": r.url,
+            "detail_checked": r.detail_checked.isoformat() if r.detail_checked else None,
         }
         for r in sorted(races, key=lambda x: x.start)
     ]
@@ -530,22 +581,17 @@ def main(argv: list[str]) -> int:
         return 1
 
     if not args.fast:
-        need = []
         for r in all_races:
             c = cache.get(r.cid)
-            if c and c.get("venue"):           # 已有最完整資料(含起點)→ 沿用,不重抓
+            if c:
                 _apply_cache(r, c)
-            else:
-                if c:                          # 沿用舊有部分資料,但仍排隊補抓(主要為補起點)
-                    _apply_cache(r, c)
-                need.append(r)
-        batch = need[:DETAIL_CAP]
+        batch = select_detail_targets(all_races, cache, date.today())
         print(
-            f"詳情:沿用快取 {len(all_races) - len(need)} 場,本次補抓 {len(batch)}/{len(need)} 場"
+            f"詳情:沿用快取 {len(all_races) - len(batch)} 場,本次補抓/重抓 {len(batch)} 場"
             "(增量,避免被擋)",
             file=sys.stderr,
         )
-        enrich_signup_dates(batch, workers=5)
+        enrich_signup_dates(batch, workers=5, today=date.today())
 
     manual = load_manual_races()
     if manual:
