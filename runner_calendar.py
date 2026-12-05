@@ -251,8 +251,8 @@ def select_detail_targets(
     cap: int = DETAIL_CAP,
     refresh_days: int = REFRESH_DAYS,
 ) -> list[Race]:
-    """挑本次要抓詳情頁的場次:無起點(未完整抓過)者,或未截止且超過
-    refresh_days 沒檢查者。無起點者優先,其次 detail_checked 最舊,最多 cap 場。"""
+    """挑本次要抓詳情頁的場次:從未檢查過(且未截止或無起點)者,或檢查過、
+    未截止且超過 refresh_days 沒檢查者。無起點者優先,其次 detail_checked 最舊,最多 cap 場。"""
     picked: list[tuple[bool, date, Race]] = []
     for r in races:
         c = cache.get(r.cid) or {}
@@ -260,15 +260,16 @@ def select_detail_targets(
         checked = r.detail_checked
         if checked is None and c.get("detail_checked"):
             checked = date.fromisoformat(c["detail_checked"])
-        if has_venue:
-            deadline = r.signup_deadline
-            if deadline is None and c.get("deadline"):
-                deadline = date.fromisoformat(c["deadline"])
-            is_open = r.start >= today and (deadline is None or deadline >= today)
-            if not is_open:
+        deadline = r.signup_deadline
+        if deadline is None and c.get("deadline"):
+            deadline = date.fromisoformat(c["deadline"])
+        is_open = r.start >= today and (deadline is None or deadline >= today)
+        if checked is None:
+            # 從未檢查過:無起點者一律抓;已有起點但已截止/已過期者沿用快取
+            if has_venue and not is_open:
                 continue
-            if checked is not None and (today - checked).days < refresh_days:
-                continue
+        elif not is_open or (today - checked).days < refresh_days:
+            continue  # 檢查過:已截止不再抓;未截止須超過 refresh_days
         picked.append((has_venue, checked or date.min, r))
     picked.sort(key=lambda t: (t[0], t[1]))  # sorted 為穩定排序
     return [r for _, _, r in picked[:cap]]

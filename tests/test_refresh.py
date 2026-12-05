@@ -43,6 +43,16 @@ class SelectTargetsTest(unittest.TestCase):
         c = {"1": {"venue": "v", "detail_checked": (TODAY - timedelta(days=10)).isoformat()}}
         self.assertEqual(rc.select_detail_targets([r], c, TODAY), [])
 
+    def test_checked_no_venue_not_reselected(self):
+        r = _race("1", deadline=TODAY + timedelta(days=5))
+        c = {"1": {"detail_checked": TODAY.isoformat()}}
+        self.assertEqual(rc.select_detail_targets([r], c, TODAY), [])
+
+    def test_closed_no_venue_checked_not_reselected(self):
+        r = _race("1", deadline=TODAY - timedelta(days=1))
+        c = {"1": {"detail_checked": (TODAY - timedelta(days=30)).isoformat()}}
+        self.assertEqual(rc.select_detail_targets([r], c, TODAY), [])
+
     def test_cap_and_priority(self):
         races, cache = [], {}
         for i in range(60):
