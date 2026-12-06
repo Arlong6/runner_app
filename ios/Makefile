@@ -2,7 +2,7 @@
 
 .PHONY: generate test
 
-DERIVED_DATA := /Volumes/ToyRobotDev/improvement-fixes/runner_app/ios/build
+DERIVED_DATA := $(CURDIR)/build
 
 # 挑最新 iOS runtime 的第一台 iPhone（同 DayWord/Makefile），可用 TEST_DESTINATION 覆蓋
 TEST_DESTINATION ?= $(shell xcrun simctl list devices available 2>/dev/null | awk \

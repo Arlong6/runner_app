@@ -7,6 +7,7 @@ enum SignupPhase: Equatable {
     case closed
 }
 
+/// short <10K, tenK 10K–半馬, half 半馬以上（含到全馬之前）, full 全馬, ultra 超馬/時間制
 enum DistanceGroup: Hashable {
     case ultra, full, half, tenK, short
 }

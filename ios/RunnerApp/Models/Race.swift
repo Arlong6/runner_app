@@ -68,15 +68,21 @@ struct Race: Decodable, Identifiable, Hashable {
         Race.taiwanPlaces.contains(place) ? place : "海外"
     }
 
+    /// 距離分組（窮盡，不讓賽事從篩選中消失）：
+    /// short < 10K；tenK 10K–半馬（10 ..< 21）；half 半馬以上到全馬之前（21 ..< 41.895）；
+    /// full 42.195 ± 0.3；ultra 超過全馬，時間制（"48H" 等）一律 ultra。無法解析的字串不分組。
     var distanceGroups: Set<DistanceGroup> {
         var groups = Set<DistanceGroup>()
         for d in distances {
-            guard d.uppercased().hasSuffix("K"), let km = Double(d.dropLast()) else { continue }
+            let unit = d.uppercased().last
+            guard let km = Double(d.dropLast()) else { continue }
+            if unit == "H" { groups.insert(.ultra); continue }
+            guard unit == "K" else { continue }
             if abs(km - 42.195) < 0.3 { groups.insert(.full) }
             else if km > 42.195 { groups.insert(.ultra) }
-            else if km >= 21, km <= 21.1 { groups.insert(.half) }
-            else if km == 10 { groups.insert(.tenK) }
-            else if km < 10 { groups.insert(.short) }
+            else if km >= 21 { groups.insert(.half) }
+            else if km >= 10 { groups.insert(.tenK) }
+            else { groups.insert(.short) }
         }
         return groups
     }

@@ -81,6 +81,39 @@ final class RaceTests: XCTestCase {
     func testDistanceGroups() {
         XCTAssertEqual(race(distances: ["42.195K", "21.0975K", "5K"]).distanceGroups, [.full, .half, .short])
         XCTAssertEqual(race(distances: ["50K", "10K"]).distanceGroups, [.ultra, .tenK])
-        XCTAssertEqual(race(distances: ["48H"]).distanceGroups, [])
+            }
+
+    func testDistanceGapsAreCovered() {
+        XCTAssertEqual(race(distances: ["12K"]).distanceGroups, [.tenK])
+        XCTAssertEqual(race(distances: ["11K"]).distanceGroups, [.tenK])
+        XCTAssertEqual(race(distances: ["30K"]).distanceGroups, [.half])
+        XCTAssertEqual(race(distances: ["21.1K"]).distanceGroups, [.half])
+        XCTAssertEqual(race(distances: ["42K"]).distanceGroups, [.full])
+        XCTAssertEqual(race(distances: ["48H"]).distanceGroups, [.ultra])
+        XCTAssertEqual(race(distances: ["6H"]).distanceGroups, [.ultra])
+        XCTAssertEqual(race(distances: ["43K"]).distanceGroups, [.ultra])
+    }
+
+    func testEveryRealDistanceStringMapsToAGroup() throws {
+        // 取自 docs/races.json 的全部相異距離字串
+        let real = [
+        "0.15K", "1.8K", "10.5K", "10.6K", "10.7K", "100K", "109K", "10K", "11.5K", "11.7K", "113K",
+        "115.1K", "11K", "12.2K", "12.3K", "12.5K", "120K", "12H", "12K", "13.14K", "13.2K", "13K", "14K",
+        "160K", "16K", "170K", "19.75K", "2.5K", "20K", "21.0975K", "21.1K", "21.2K", "21.3K", "21.5K",
+        "21.6K", "21K", "226K", "22K", "23.8K", "23K", "24.7K", "24H", "25K", "26.15K", "26K", "27.15K",
+        "27.75K", "27K", "28K", "29.8K", "2K", "3.5K", "30K", "31.8K", "32.6K", "35K", "37.4K", "3K",
+        "4.2K", "4.5K", "4.6K", "42.195K", "42.1K", "42.2K", "42K", "43K", "44K", "45K", "48.6K", "48H",
+        "4H", "4K", "5.2K", "5.3K", "5.4K", "5.5K", "5.8K", "50.3K", "50K", "51.2K", "51.5K", "51.9K",
+        "51K", "53.1K", "53K", "55K", "58.9K", "5K", "6.3K", "6.6K", "62K", "63K", "6H", "6K", "7.2K",
+        "7.5K", "74K", "76K", "7K", "8.2K", "8.4K", "8.5K", "80K", "8K", "9.5K", "9.77K", "9.8K", "9K"
+        ]
+        for d in real {
+            XCTAssertFalse(race(distances: [d]).distanceGroups.isEmpty, "\(d) has no group")
+        }
+        for r in try loadRaces() {
+            for d in r.distances {
+                XCTAssertFalse(race(distances: [d]).distanceGroups.isEmpty, "\(d) has no group")
+            }
+        }
     }
 }
