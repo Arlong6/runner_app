@@ -75,6 +75,26 @@ final class RaceStoreTests: XCTestCase {
         XCTAssertTrue(same.isStale)
     }
 
+    func testCancelledRefreshLeavesStateUntouched() async {
+        let snapshot = json([("S", "2027-01-01", "2027-01-01")])
+        let good = json([("A", "2027-02-01", "2027-02-01")])
+        final class Box: RaceLoading, @unchecked Sendable {
+            var result: Result<Data, Error>
+            init(_ r: Result<Data, Error>) { result = r }
+            func load() async throws -> Data { try result.get() }
+        }
+        let box = Box(.success(good))
+        let store = RaceStore(loader: box, cacheURL: cacheURL, snapshot: snapshot)
+        await store.refresh()
+        XCTAssertFalse(store.isStale)
+        for error in [CancellationError() as Error, URLError(.cancelled)] {
+            box.result = .failure(error)
+            await store.refresh()
+            XCTAssertFalse(store.isStale)
+            XCTAssertEqual(store.races.map(\.id), ["A"])
+        }
+    }
+
     func testCorruptJSONFallsBackToSnapshot() async throws {
         let snapshot = json([("S", "2027-01-01", "2027-01-01")])
         let store = RaceStore(loader: StubLoader(result: .success(Data("not json".utf8))),

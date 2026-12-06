@@ -47,6 +47,8 @@ final class RaceStore: ObservableObject {
             updatedAt = Date()
             isStale = false
         } catch {
+            // 取消（例如背景任務到期）不是失敗：不動任何狀態。
+            if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
             // 失敗：保留目前已有的資料；只有在還沒有任何資料時才重新讀磁碟。
             if races.isEmpty { loadFromDisk() }
             isStale = true

@@ -24,6 +24,13 @@ targets:
           - PrivacyInfo.xcprivacy
     resources:
       - path: RunnerApp/PrivacyInfo.xcprivacy
+    info:
+      path: RunnerApp/Info.plist
+      properties:
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.arlongchien.RunnerApp.refresh
+        UIBackgroundModes:
+          - fetch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.arlongchien.RunnerApp
