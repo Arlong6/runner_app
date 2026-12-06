@@ -1,6 +1,6 @@
 # RunnerApp 開發指令：make generate / make test
 
-.PHONY: generate test
+.PHONY: generate test snapshot
 
 DERIVED_DATA := $(CURDIR)/build
 
@@ -23,3 +23,7 @@ test: generate
 	  -derivedDataPath $(DERIVED_DATA) \
 	  -only-testing:RunnerAppTests \
 	  -quiet
+
+# 把網站資料複製成內附快照（發版前跑一次）
+snapshot:
+	cp ../docs/races.json RunnerApp/Resources/races-snapshot.json
