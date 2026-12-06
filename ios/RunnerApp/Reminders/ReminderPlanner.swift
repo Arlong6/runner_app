@@ -1,0 +1,66 @@
+import Foundation
+
+enum NotificationKind: String {
+    case opensIn3, opensIn1, opensToday, closesIn3, closesIn1, announced
+}
+
+struct PlannedNotification: Equatable {
+    let id: String          // "runner.<cid>.<kind>"
+    let raceID: String
+    let fireDate: Date
+    let title: String
+    let body: String
+}
+
+enum ReminderPlanner {
+    /// 依報名階段排出最多 3 則 09:00（台北）提醒；過去的時間點略過。
+    /// `announcedAlreadySent` 不影響輸出：「已公布」通知由 Task 5 決定是否加入 `announcement(for:now:)`。
+    static func plan(for race: Race, now: Date, announcedAlreadySent: Bool) -> [PlannedNotification] {
+        switch signupPhase(of: race, today: now) {
+        case .notYetOpen(let opens):
+            let md = monthDay(opens)
+            return build(race, anchor: opens, now: now, [
+                (-3, .opensIn3, "3 天後（\(md)）開放報名"),
+                (-1, .opensIn1, "明天開放報名"),
+                (0, .opensToday, "今天開放報名"),
+            ])
+        case .open(let closes?):
+            return build(race, anchor: closes, now: now, [
+                (-3, .closesIn3, "3 天後截止報名"),
+                (-1, .closesIn1, "明天截止報名"),
+            ])
+        case .open(nil), .unannounced, .closed:
+            return []
+        }
+    }
+
+    /// 賽事由「未公布」變為有日期時，立即（now + 5 秒）通知。
+    static func announcement(for race: Race, now: Date) -> PlannedNotification {
+        let body: String
+        if let s = race.signupStart { body = "報名日期已公布：\(monthDay(s)) 開報" }
+        else if let d = race.deadline { body = "報名日期已公布：\(monthDay(d)) 截止" }
+        else { body = "報名日期已公布" }
+        return make(race, .announced, now.addingTimeInterval(5), body)
+    }
+
+    private static func build(_ race: Race, anchor: Date, now: Date,
+                              _ rules: [(Int, NotificationKind, String)]) -> [PlannedNotification] {
+        let cal = TaipeiCalendar.calendar
+        return rules.compactMap { offset, kind, body in
+            guard let day = cal.date(byAdding: .day, value: offset, to: anchor),
+                  let fire = cal.date(bySettingHour: 9, minute: 0, second: 0, of: day),
+                  fire > now else { return nil }
+            return make(race, kind, fire, body)
+        }
+    }
+
+    private static func make(_ race: Race, _ kind: NotificationKind, _ fire: Date, _ body: String) -> PlannedNotification {
+        PlannedNotification(id: "runner.\(race.id).\(kind.rawValue)", raceID: race.id,
+                            fireDate: fire, title: race.name, body: body)
+    }
+
+    private static func monthDay(_ date: Date) -> String {
+        let c = TaipeiCalendar.calendar.dateComponents([.month, .day], from: date)
+        return "\(c.month!)/\(c.day!)"
+    }
+}
