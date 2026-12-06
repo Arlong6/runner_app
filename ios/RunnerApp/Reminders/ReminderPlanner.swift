@@ -16,22 +16,27 @@ enum ReminderPlanner {
     /// 依報名階段排出最多 3 則 09:00（台北）提醒；過去的時間點略過。
     /// `announcedAlreadySent` 不影響輸出：「已公布」通知由 Task 5 決定是否加入 `announcement(for:now:)`。
     static func plan(for race: Race, now: Date, announcedAlreadySent: Bool) -> [PlannedNotification] {
+        let closes: Date?
         switch signupPhase(of: race, today: now) {
-        case .notYetOpen(let opens):
+        case .unannounced, .closed: return []
+        case .notYetOpen: closes = race.deadline
+        case .open(let c): closes = c
+        }
+        // 開報提醒（含開報當天 09:00 前）優先；排完才換成截止提醒。
+        if let opens = race.signupStart {
             let md = monthDay(opens)
-            return build(race, anchor: opens, now: now, [
+            let opening = build(race, anchor: opens, now: now, [
                 (-3, .opensIn3, "3 天後（\(md)）開放報名"),
                 (-1, .opensIn1, "明天開放報名"),
                 (0, .opensToday, "今天開放報名"),
             ])
-        case .open(let closes?):
-            return build(race, anchor: closes, now: now, [
-                (-3, .closesIn3, "3 天後截止報名"),
-                (-1, .closesIn1, "明天截止報名"),
-            ])
-        case .open(nil), .unannounced, .closed:
-            return []
+            if !opening.isEmpty { return opening }
         }
+        guard let closes else { return [] }
+        return build(race, anchor: closes, now: now, [
+            (-3, .closesIn3, "3 天後截止報名"),
+            (-1, .closesIn1, "明天截止報名"),
+        ])
     }
 
     /// 賽事由「未公布」變為有日期時，立即（now + 5 秒）通知。

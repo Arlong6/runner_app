@@ -47,9 +47,25 @@ final class ReminderPlannerTests: XCTestCase {
         XCTAssertTrue(ReminderPlanner.plan(for: r, now: day("2026-12-06"), announcedAlreadySent: false).isEmpty)
     }
 
+    func testOpeningDayBefore9KeepsOpensToday() {
+        let now = at("2026-12-20", 8)
+        let withDeadline = ReminderPlanner.plan(for: race(signup: "2026-12-20", deadline: "2027-01-31"), now: now, announcedAlreadySent: false)
+        XCTAssertEqual(withDeadline.map(\.id), ["runner.c1.opensToday"])
+        XCTAssertEqual(withDeadline.map(\.fireDate), [at("2026-12-20", 9)])
+        let noDeadline = ReminderPlanner.plan(for: race(signup: "2026-12-20"), now: now, announcedAlreadySent: false)
+        XCTAssertEqual(noDeadline.map(\.id), ["runner.c1.opensToday"])
+    }
+
     func testNinePMSameDayIsSkipped() {
-        let plan = ReminderPlanner.plan(for: race(signup: "2026-12-20"), now: at("2026-12-20", 21), announcedAlreadySent: false)
-        XCTAssertTrue(plan.isEmpty)
+        let r = race(signup: "2026-12-20", deadline: "2026-12-23")
+        let plan = ReminderPlanner.plan(for: r, now: at("2026-12-20", 21), announcedAlreadySent: false)
+        XCTAssertEqual(plan.map(\.id), ["runner.c1.closesIn1"])
+    }
+
+    func testExactlyNineIsSkipped() {
+        let r = race(signup: "2026-12-20", deadline: "2027-01-31")
+        let plan = ReminderPlanner.plan(for: r, now: at("2026-12-20", 9), announcedAlreadySent: false)
+        XCTAssertEqual(plan.map(\.id), ["runner.c1.closesIn3", "runner.c1.closesIn1"])
     }
 
     func testIdsAreStable() {
