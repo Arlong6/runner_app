@@ -1,44 +1,5 @@
 [
 {
-"cid": "13073",
-"name": "2026 Garmin Run 馬拉松系列賽 - 臺北站",
-"start": "2026-11-29",
-"end": "2026-11-30",
-"place": "臺北市",
-"distances": [
-"21K",
-"10K",
-"5K"
-],
-"signup_start": "2026-05-27",
-"deadline": "2026-06-23",
-"status": "已截止報名",
-"organizer": "Garmin",
-"venue": "臺北市大佳河濱公園8號水門行動巨蛋廣場",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13073"
-},
-{
-"cid": "12923",
-"name": "2026台南秋季馬拉松",
-"start": "2026-11-29",
-"end": "2026-11-30",
-"place": "臺南市",
-"distances": [
-"42.195K",
-"21K",
-"13K",
-"6K"
-],
-"signup_start": "2026-04-24",
-"deadline": "2026-10-18",
-"status": "已截止報名",
-"organizer": "光圈整合行銷有限公司",
-"venue": "北汕尾鹿耳門天后宮(臺南市安南區媽祖宮一街136號)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=12923"
-},
-{
 "cid": "12845",
 "name": "2026 LAVAKIDS 大鵬灣小鐵人賽",
 "start": "2026-12-05",
