@@ -409,6 +409,24 @@ def load_manual_races(path: str = "manual_races.json") -> list[Race]:
     return out
 
 
+def merge_manual_races(
+    scraped: list[Race], manual: list[Race], prev_count: int
+) -> tuple[list[Race], list[str], list[str]]:
+    """合併手動賽事。手動資料是人工編輯的,缺欄位(例如沒填 url)的列會讓 App 整包解碼失敗,
+    所以壞列先剔除並回報;合併後再跑一次 sanity_check。
+    回傳 (合併結果, 合併後的問題清單, 被剔除列的說明)。"""
+    kept: list[Race] = []
+    dropped: list[str] = []
+    for r in manual:
+        bad = sanity_check([r], prev_count=0)
+        if bad:
+            dropped.extend(bad)
+        else:
+            kept.append(r)
+    merged = scraped + kept
+    return merged, sanity_check(merged, prev_count=prev_count), dropped
+
+
 def load_course_info(path: str = "course_info.json") -> list[dict]:
     """手動策展的大型賽事賽道資訊(地形/爬升/難度/官方路線),依名稱關鍵字 match。"""
     try:
@@ -596,8 +614,17 @@ def main(argv: list[str]) -> int:
 
     manual = load_manual_races()
     if manual:
-        all_races += manual
-        print(f"加入手動賽事 {len(manual)} 場", file=sys.stderr)
+        all_races, problems, dropped = merge_manual_races(
+            all_races, manual, prev_count=len(cache)
+        )
+        for d in dropped:
+            print(f"⚠️ 手動賽事已略過: {d}", file=sys.stderr)
+        if problems:
+            print("❌ 合併手動賽事後健康檢查失敗,中止:", file=sys.stderr)
+            for p in problems[:20]:
+                print(f"  - {p}", file=sys.stderr)
+            return 1
+        print(f"加入手動賽事 {len(manual) - len(dropped)} 場", file=sys.stderr)
 
     n_course = attach_course_info(all_races, load_course_info())
     if n_course:
