@@ -1,0 +1,128 @@
+import SwiftUI
+
+struct RaceDetailView: View {
+    let raceID: String
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var store: RaceStore
+    @EnvironmentObject private var reminders: ReminderStore
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if let race = store.races.first(where: { $0.id == raceID }) {
+            content(race)
+        } else {
+            ContentUnavailableView("資料已移除", systemImage: "questionmark.circle",
+                                   description: Text("這場賽事已不在最新資料中。"))
+        }
+    }
+
+    private func content(_ race: Race) -> some View {
+        let badge = SignupBadge(race: race, now: model.currentDate)
+        let isOn = reminders.contains(race.id)
+        let urgent = badge == .closingSoon
+        let tooLate = !isOn && badge != .closed && !ReminderPlanner.canSetReminder(for: race, now: model.currentDate)
+
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                SignupBadgeView(badge: badge)
+                Text(race.name)
+                    .font(.title2.bold())
+                    .fixedSize(horizontal: false, vertical: true)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    fact("calendar", RaceFormat.dateLine(race))
+                    fact("mappin.and.ellipse", RaceFormat.location(race))
+                    if !race.distances.isEmpty {
+                        fact("figure.run", RaceFormat.distances(race))
+                    }
+                    if let organizer = RaceFormat.organizer(race) {
+                        fact("person.2", "主辦：\(organizer)")
+                    }
+                    if let range = RaceFormat.signupRange(race) {
+                        fact("clock", range)
+                    }
+                }
+
+                VStack(spacing: 10) {
+                    if urgent { signupButton(race, prominent: true) }
+                    reminderButton(race, isOn: isOn, closed: badge == .closed, tooLate: tooLate,
+                                   prominent: !urgent && !tooLate)
+                    if !urgent { signupButton(race, prominent: false) }
+                }
+                .padding(.top, 8)
+
+                if tooLate {
+                    note("已無可排的提醒時間，請直接報名")
+                }
+                switch badge {
+                case .unannounced:
+                    note("報名日公布後，下次更新時會通知你")
+                case .closingSoon:
+                    note("即將截止，請盡早到報名頁完成報名")
+                case .closed:
+                    note(isOn ? "報名已截止，這場的提醒已撤銷" : "報名已截止，無法設提醒")
+                default:
+                    EmptyView()
+                }
+
+                Text("資料來源：\(race.sourceLabel)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 12)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+        .navigationTitle("賽事詳情")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func fact(_ icon: String, _ text: String) -> some View {
+        Label {
+            Text(text).fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: icon).foregroundStyle(.secondary).frame(width: 28)
+        }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private func reminderButton(_ race: Race, isOn: Bool, closed: Bool, tooLate: Bool, prominent: Bool) -> some View {
+        let title = tooLate ? "已來不及設提醒"
+            : closed && isOn ? "從我的提醒移除" : isOn ? "已設提醒（點一下取消）" : "設提醒"
+        let label = Label(title, systemImage: isOn ? "bell.fill" : "bell")
+            .frame(maxWidth: .infinity)
+        Group {
+            if prominent && !isOn {
+                Button { tap(race) } label: { label }.buttonStyle(.borderedProminent)
+            } else {
+                Button { tap(race) } label: { label }.buttonStyle(.bordered)
+            }
+        }
+        .controlSize(.large)
+        .disabled((closed && !isOn) || tooLate)
+    }
+
+    private func tap(_ race: Race) {
+        Task { await model.tapReminder(race) }
+    }
+
+    @ViewBuilder
+    private func signupButton(_ race: Race, prominent: Bool) -> some View {
+        let label = Label("前往報名", systemImage: "arrow.up.right.square").frame(maxWidth: .infinity)
+        Group {
+            if prominent {
+                Button { openURL(race.url) } label: { label }.buttonStyle(.borderedProminent).tint(.orange)
+            } else {
+                Button { openURL(race.url) } label: { label }.buttonStyle(.bordered)
+            }
+        }
+        .controlSize(.large)
+    }
+}

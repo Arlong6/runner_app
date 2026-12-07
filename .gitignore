@@ -12,3 +12,7 @@ __pycache__/
 .env
 *.pem
 *.p8
+
+# iOS
+ios/build/
+ios/*.xcodeproj

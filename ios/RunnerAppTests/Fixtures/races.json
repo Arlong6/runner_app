@@ -1,0 +1,185 @@
+[
+  {
+    "cid": "13073",
+    "name": "2026 Garmin Run 馬拉松系列賽 - 臺北站",
+    "start": "2026-11-29",
+    "end": "2026-11-30",
+    "place": "臺北市",
+    "distances": [
+      "21K",
+      "10K",
+      "5K"
+    ],
+    "signup_start": "2026-05-27",
+    "deadline": "2026-06-23",
+    "status": "已截止報名",
+    "organizer": "Garmin",
+    "venue": "臺北市大佳河濱公園8號水門行動巨蛋廣場",
+    "course": {},
+    "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13073"
+  },
+  {
+    "cid": "13076",
+    "name": "2026 OPEN!RUN",
+    "start": "2026-12-06",
+    "end": "2026-12-07",
+    "place": "高雄市",
+    "distances": [
+      "11K",
+      "3K"
+    ],
+    "signup_start": null,
+    "deadline": null,
+    "status": "報名時間未定",
+    "organizer": "統一超商股份有限公司",
+    "venue": "高雄夢時代時代大道(高雄市前鎮區中華五路789號)",
+    "course": {},
+    "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13076"
+  },
+  {
+    "cid": "13095",
+    "name": "2027木架山馬拉松暨尾牙馬",
+    "start": "2027-01-31",
+    "end": "2027-02-01",
+    "place": "臺南市",
+    "distances": [
+      "42.195K",
+      "21K",
+      "12K",
+      "5K"
+    ],
+    "signup_start": null,
+    "deadline": "2026-12-15",
+    "status": "12-15截止",
+    "organizer": "光圈整合行銷有限公司\n                            、                                東成醬油",
+    "venue": "台南市新化區東成會館(臺南市新化區知義里中興路293號)",
+    "course": {},
+    "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13095"
+  },
+  {
+    "cid": "13136",
+    "name": "2026 濁水溪紫金馬拉松-高手名間站",
+    "start": "2026-12-05",
+    "end": "2026-12-06",
+    "place": "南投縣",
+    "distances": [
+      "21K",
+      "11K",
+      "6K"
+    ],
+    "signup_start": "2026-08-06",
+    "deadline": "2026-09-15",
+    "status": "原2026/10/24因颱風延至2026/12/05",
+    "organizer": "名間鄉公所",
+    "venue": "受天宮第二停車場(南投縣名間鄉松嶺街)",
+    "course": {},
+    "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13136"
+  },
+  {
+    "cid": "fuji2026",
+    "name": "2026 第15回 富士山馬拉松（Mt. Fuji Marathon）",
+    "start": "2026-12-12",
+    "end": "2026-12-13",
+    "place": "日本・山梨富士河口湖",
+    "distances": [
+      "42.195K"
+    ],
+    "signup_start": "2026-05-07",
+    "deadline": "2026-08-31",
+    "status": "報名至 2026/08/31",
+    "organizer": null,
+    "venue": "富士河口湖 大池公園",
+    "course": {},
+    "url": "https://mtfujimarathon.com/"
+  },
+  {
+    "cid": "13237",
+    "name": "2027 休士頓馬拉松",
+    "start": "2027-01-16",
+    "end": "2027-01-17",
+    "place": "美國",
+    "distances": [
+      "42.195K",
+      "21K",
+      "5K"
+    ],
+    "signup_start": null,
+    "deadline": null,
+    "status": "報名時間未定",
+    "organizer": null,
+    "venue": null,
+    "course": {},
+    "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13237"
+  },
+  {
+    "cid": "13180",
+    "name": "最強市民飆5K－新北市5000公尺挑戰賽 十二月場",
+    "start": "2026-12-16",
+    "end": "2026-12-17",
+    "place": "新北市",
+    "distances": [
+      "5K"
+    ],
+    "signup_start": "2026-12-07",
+    "deadline": "2026-12-13",
+    "status": "12-13截止",
+    "organizer": "捷迅股份有限公司",
+    "venue": "新北市板橋第一運動場(新北市板橋區漢生東路278號)",
+    "course": {},
+    "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13180"
+  },
+  {
+    "cid": "12891",
+    "name": "2027 MIZUNO 美津濃馬拉松接力賽",
+    "start": "2027-01-17",
+    "end": "2027-01-18",
+    "place": "新北市",
+    "distances": [
+      "43K"
+    ],
+    "signup_start": null,
+    "deadline": null,
+    "status": "原2026/11/08因故延期至2027/1/17",
+    "organizer": "中華民國體育運動總會                            、                                台灣美津濃股份有限公司",
+    "venue": "太平洋建設第二停車場(新北市萬里區海景路18號",
+    "course": {},
+    "url": "https://running.biji.co/index.php?q=competition&act=info&cid=12891"
+  },
+  {
+    "cid": "13279",
+    "name": "2027屏東玉皇宮三陽開泰路跑",
+    "start": "2027-03-01",
+    "end": "2027-03-02",
+    "place": "屏東縣",
+    "distances": [
+      "11K",
+      "5K"
+    ],
+    "signup_start": null,
+    "deadline": "2027-01-03",
+    "status": "01-03截止",
+    "organizer": "屏東玉皇宮管理委員會",
+    "venue": "屏東玉皇宮(天公廟)屏東縣屏東市自由路145號",
+    "course": {},
+    "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13279"
+  },
+  {
+    "cid": "13044",
+    "name": "2026台糖公益路跑",
+    "start": "2026-12-12",
+    "end": "2026-12-13",
+    "place": "臺南市",
+    "distances": [
+      "21K",
+      "11K",
+      "3K"
+    ],
+    "signup_start": "2026-06-17",
+    "deadline": "2026-08-27",
+    "status": "原2026/10/24因颱風延期至2026/12/12",
+    "organizer": "台灣糖業股份有限公司",
+    "venue": "台糖柳營尖山埤渡假村(台南市柳營區旭山里60號)",
+    "course": {},
+    "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13044"
+  }
+]

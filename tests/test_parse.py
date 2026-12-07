@@ -69,5 +69,28 @@ class SanityCheckTest(unittest.TestCase):
         self.assertTrue(rc.sanity_check(races, prev_count=100))
 
 
+class MergeManualRacesTests(unittest.TestCase):
+    def _scraped(self, n=100):
+        return [
+            rc.Race(cid=str(i), name=f"r{i}", start=date(2026, 1, 1),
+                    end=date(2026, 1, 1), url="https://example.com")
+            for i in range(n)
+        ]
+
+    def test_manual_row_without_url_is_dropped(self):
+        good = rc.Race(cid="m1", name="手動", start=date(2026, 5, 1),
+                       end=date(2026, 5, 1), url="https://example.com/m1")
+        bad = rc.Race(cid="m2", name="沒網址", start=date(2026, 5, 1),
+                      end=date(2026, 5, 1), url="")
+        merged, problems, dropped = rc.merge_manual_races(
+            self._scraped(), [good, bad], prev_count=100)
+        self.assertEqual(problems, [])
+        self.assertEqual(len(dropped), 1)
+        self.assertIn("m2", dropped[0])
+        self.assertIn("m1", [r.cid for r in merged])
+        self.assertNotIn("m2", [r.cid for r in merged])
+        self.assertTrue(all(r.url for r in merged))
+
+
 if __name__ == "__main__":
     unittest.main()
