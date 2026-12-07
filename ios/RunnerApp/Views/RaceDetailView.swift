@@ -20,6 +20,7 @@ struct RaceDetailView: View {
         let badge = SignupBadge(race: race, now: model.currentDate)
         let isOn = reminders.contains(race.id)
         let urgent = badge == .closingSoon
+        let tooLate = !isOn && badge != .closed && !ReminderPlanner.canSetReminder(for: race, now: model.currentDate)
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -44,11 +45,15 @@ struct RaceDetailView: View {
 
                 VStack(spacing: 10) {
                     if urgent { signupButton(race, prominent: true) }
-                    reminderButton(race, isOn: isOn, closed: badge == .closed, prominent: !urgent)
+                    reminderButton(race, isOn: isOn, closed: badge == .closed, tooLate: tooLate,
+                                   prominent: !urgent && !tooLate)
                     if !urgent { signupButton(race, prominent: false) }
                 }
                 .padding(.top, 8)
 
+                if tooLate {
+                    note("已無可排的提醒時間，請直接報名")
+                }
                 switch badge {
                 case .unannounced:
                     note("報名日公布後，下次更新時會通知你")
@@ -88,8 +93,9 @@ struct RaceDetailView: View {
     }
 
     @ViewBuilder
-    private func reminderButton(_ race: Race, isOn: Bool, closed: Bool, prominent: Bool) -> some View {
-        let title = closed && isOn ? "從我的提醒移除" : isOn ? "已設提醒（點一下取消）" : "設提醒"
+    private func reminderButton(_ race: Race, isOn: Bool, closed: Bool, tooLate: Bool, prominent: Bool) -> some View {
+        let title = tooLate ? "已來不及設提醒"
+            : closed && isOn ? "從我的提醒移除" : isOn ? "已設提醒（點一下取消）" : "設提醒"
         let label = Label(title, systemImage: isOn ? "bell.fill" : "bell")
             .frame(maxWidth: .infinity)
         Group {
@@ -100,7 +106,7 @@ struct RaceDetailView: View {
             }
         }
         .controlSize(.large)
-        .disabled(closed && !isOn)
+        .disabled((closed && !isOn) || tooLate)
     }
 
     private func tap(_ race: Race) {

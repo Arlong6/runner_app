@@ -27,18 +27,21 @@ struct SystemNotificationCenter: NotificationCenterProtocol {
         content.sound = .default
         content.userInfo = ["raceID": n.raceID]
 
-        let trigger: UNNotificationTrigger
+        try await center.add(UNNotificationRequest(identifier: n.id, content: content, trigger: Self.trigger(for: n)))
+    }
+
+    static func trigger(for n: PlannedNotification) -> UNNotificationTrigger {
         if n.id.hasSuffix(".\(NotificationKind.announced.rawValue)") {
             // 「已公布」是立即通知（now + 5 秒），用倒數觸發。
-            trigger = UNTimeIntervalNotificationTrigger(
+            return UNTimeIntervalNotificationTrigger(
                 timeInterval: max(1, n.fireDate.timeIntervalSinceNow), repeats: false)
-        } else {
-            var comps = TaipeiCalendar.calendar.dateComponents(
-                [.year, .month, .day, .hour, .minute], from: n.fireDate)
-            comps.timeZone = TaipeiCalendar.timeZone
-            trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
         }
-        try await center.add(UNNotificationRequest(identifier: n.id, content: content, trigger: trigger))
+        var comps = TaipeiCalendar.calendar.dateComponents(
+            [.year, .month, .day, .hour, .minute], from: n.fireDate)
+        // 沒帶曆法時系統會用裝置曆法解讀（民國/日本/佛曆下 2026 年會變成別的年份）。
+        comps.calendar = TaipeiCalendar.calendar
+        comps.timeZone = TaipeiCalendar.timeZone
+        return UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
     }
 
     func authorizationStatus() async -> UNAuthorizationStatus {

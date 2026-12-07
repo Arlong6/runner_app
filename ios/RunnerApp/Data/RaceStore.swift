@@ -27,12 +27,15 @@ final class RaceStore: ObservableObject {
     private let loader: RaceLoading
     private let cacheURL: URL
     private let snapshot: Data
+    private let defaults: UserDefaults
+    private static let updatedAtKey = "races.updatedAt"
 
     /// 啟動時同步載入快取，沒有快取（或壞掉）就用內附快照，畫面立即有內容。
-    init(loader: RaceLoading, cacheURL: URL, snapshot: Data) {
+    init(loader: RaceLoading, cacheURL: URL, snapshot: Data, defaults: UserDefaults = .standard) {
         self.loader = loader
         self.cacheURL = cacheURL
         self.snapshot = snapshot
+        self.defaults = defaults
         loadFromDisk()
     }
 
@@ -43,8 +46,11 @@ final class RaceStore: ObservableObject {
             try? FileManager.default.createDirectory(
                 at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? data.write(to: cacheURL, options: .atomic)
+            let now = Date()
+            // 不讀檔案的修改時間（屬於 required-reason API），改記在 UserDefaults。
+            defaults.set(now.timeIntervalSince1970, forKey: Self.updatedAtKey)
             races = decoded
-            updatedAt = Date()
+            updatedAt = now
             isStale = false
         } catch {
             // 取消（例如背景任務到期）不是失敗：不動任何狀態。
@@ -79,15 +85,25 @@ final class RaceStore: ObservableObject {
         (a.start, a.id) < (b.start, b.id)
     }
 
-    /// 整包解碼：任一筆壞掉就整包失敗並走 fallback（v1 取捨）。
+    /// 逐筆容錯解碼：壞掉的列略過、其餘照用，免得一筆壞資料讓所有人永遠無法更新。
+    /// 最外層不是陣列、或一筆都解不出來時才失敗（走 fallback）。
     private static func decode(_ data: Data) throws -> [Race] {
-        try JSONDecoder().decode([Race].self, from: data)
+        let rows = try JSONDecoder().decode([LossyRace].self, from: data).compactMap(\.race)
+        guard !rows.isEmpty else {
+            throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "no decodable races"))
+        }
+        return rows
+    }
+
+    private struct LossyRace: Decodable {
+        let race: Race?
+        init(from decoder: Decoder) throws { race = try? Race(from: decoder) }
     }
 
     private func loadFromDisk() {
         if let data = try? Data(contentsOf: cacheURL), let decoded = try? Self.decode(data) {
             races = decoded
-            updatedAt = (try? FileManager.default.attributesOfItem(atPath: cacheURL.path)[.modificationDate]) as? Date
+            updatedAt = (defaults.object(forKey: Self.updatedAtKey) as? Double).map(Date.init(timeIntervalSince1970:))
         } else if let decoded = try? Self.decode(snapshot) {
             races = decoded
             updatedAt = nil

@@ -192,6 +192,58 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(center.pending.sorted(), ["runner.t.opensIn1", "runner.t.opensToday"])
     }
 
+    // MARK: - I2 來不及設提醒
+
+    private func rowJSON(_ id: String, signup: String?, deadline: String?) -> String {
+        let ss = signup.map { ",\"signup_start\":\"\($0)\"" } ?? ""
+        let dl = deadline.map { ",\"deadline\":\"\($0)\"" } ?? ""
+        return """
+        {"cid":"\(id)","name":"R\(id)","start":"2027-06-01","end":"2027-06-01","place":"臺北市",
+         "distances":["10K"],"status":""\(ss)\(dl),"url":"https://example.com/\(id)"}
+        """
+    }
+
+    func testToggleClosingSoonPastLastReminderReturnsTooLate() async {
+        // now = 12-10 00:00，截止 12-10：截止前一天 09:00 已過，沒有任何可排的時間。
+        let model = makeModel([rowJSON("late", signup: "2026-12-01", deadline: "2026-12-10")])
+        let result = await model.toggleReminder(model.raceStore.races[0])
+        XCTAssertEqual(result, .tooLate)
+        XCTAssertFalse(model.reminderStore.contains("late"))
+        XCTAssertEqual(log.events, [], "不問權限、不重排")
+    }
+
+    func testToggleOpenWithoutDeadlineReturnsTooLate() async {
+        let model = makeModel([rowJSON("nodl", signup: "2026-12-01", deadline: nil)])
+        let result = await model.toggleReminder(model.raceStore.races[0])
+        XCTAssertEqual(result, .tooLate)
+        XCTAssertFalse(model.reminderStore.contains("nodl"))
+    }
+
+    func testTapTooLateShowsNoPrimerNorPrompt() async {
+        center.status = .notDetermined
+        let model = makeModel([rowJSON("late", signup: "2026-12-01", deadline: "2026-12-10")])
+        await model.tapReminder(model.raceStore.races[0])
+        XCTAssertNil(model.primerRace)
+        XCTAssertFalse(log.events.contains("authorize"))
+        XCTAssertFalse(model.reminderStore.contains("late"))
+        XCTAssertEqual(center.status, .notDetermined)
+    }
+
+    func testUnannouncedRaceStillAllowed() async {
+        let model = makeModel([rowJSON("unann", signup: nil, deadline: nil)])
+        let race = model.raceStore.races[0]
+        XCTAssertTrue(ReminderPlanner.canSetReminder(for: race, now: nowDate))
+        let result = await model.toggleReminder(race)
+        XCTAssertEqual(result, .added)
+    }
+
+    func testAlreadyRemindedTooLateRaceCanStillBeRemoved() async {
+        let model = makeModel([rowJSON("late", signup: "2026-12-01", deadline: "2026-12-10")])
+        model.reminderStore.add("late")
+        let result = await model.toggleReminder(model.raceStore.races[0])
+        XCTAssertEqual(result, .removed)
+    }
+
     func testForegroundRefreshesAuthorization() async {
         center.status = .denied
         let model = makeModel([raceJSON("a")])

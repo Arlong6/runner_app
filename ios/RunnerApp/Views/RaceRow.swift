@@ -8,6 +8,7 @@ struct RaceRow: View {
     var body: some View {
         let badge = SignupBadge(race: race, now: model.currentDate)
         let isOn = reminders.contains(race.id)
+        let tooLate = !isOn && badge != .closed && !ReminderPlanner.canSetReminder(for: race, now: model.currentDate)
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 SignupBadgeView(badge: badge)
@@ -20,18 +21,23 @@ struct RaceRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Button {
-                Task { await model.tapReminder(race) }
-            } label: {
-                Image(systemName: isOn ? "bell.fill" : "bell")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+            if tooLate {
+                // 已排不出提醒：不放可點的鈴鐺，詳情頁會說明。
+                Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+            } else {
+                Button {
+                    Task { await model.tapReminder(race) }
+                } label: {
+                    Image(systemName: isOn ? "bell.fill" : "bell")
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .tint(isOn ? .accentColor : .secondary)
+                .disabled(badge == .closed && !isOn)
+                .accessibilityLabel(isOn ? "取消提醒" : "設提醒")
             }
-            .buttonStyle(.borderless)
-            .tint(isOn ? .accentColor : .secondary)
-            .disabled(badge == .closed && !isOn)
-            .accessibilityLabel(isOn ? "取消提醒" : "設提醒")
         }
         .padding(.vertical, 4)
     }

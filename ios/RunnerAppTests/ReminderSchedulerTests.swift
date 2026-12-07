@@ -87,6 +87,29 @@ final class ReminderSchedulerTests: XCTestCase {
         XCTAssertEqual(store.raceIDs, ["c1", "c2"], "store keeps the race; UI shows it")
     }
 
+    /// I3: 觸發用的日期元件要帶西曆與台北時區，不能依裝置曆法（民國/日本/佛曆）解讀。
+    func testCalendarTriggerCarriesGregorianCalendarAndTaipeiZone() throws {
+        let n = PlannedNotification(id: "runner.c1.closesIn1", raceID: "c1",
+                                    fireDate: at("2026-12-20", 9), title: "t", body: "b")
+        let trigger = try XCTUnwrap(SystemNotificationCenter.trigger(for: n) as? UNCalendarNotificationTrigger)
+        let comps = trigger.dateComponents
+        XCTAssertEqual(comps.calendar?.identifier, .gregorian)
+        XCTAssertEqual(comps.calendar?.timeZone.identifier, "Asia/Taipei")
+        XCTAssertEqual(comps.timeZone?.identifier, "Asia/Taipei")
+        XCTAssertEqual([comps.year, comps.month, comps.day, comps.hour, comps.minute], [2026, 12, 20, 9, 0])
+    }
+
+    /// M1: 移除提醒時一併清掉 wasUnannounced，避免之後重新設提醒誤發「已公布」。
+    func testRemoveClearsWasUnannounced() {
+        store.add("c1")
+        store.wasUnannounced.insert("c1")
+        store.wasUnannounced.insert("c2")
+        store.remove("c1")
+        XCTAssertEqual(store.wasUnannounced, ["c2"])
+        let reloaded = ReminderStore(defaults: defaults)
+        XCTAssertEqual(reloaded.wasUnannounced, ["c2"])
+    }
+
     func testDeniedAuthorizationSchedulesNothing() async {
         store.add("c1")
         center.pending["runner.old.opensIn1"] = PlannedNotification(

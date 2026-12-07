@@ -3,7 +3,7 @@ import Foundation
 import UserNotifications
 
 enum ToggleResult: Equatable {
-    case added, removed, full, closed
+    case added, removed, full, closed, tooLate
 }
 
 /// 設提醒後要給使用者的提示。
@@ -14,7 +14,7 @@ enum ReminderNotice: Identifiable, Equatable {
 
 @MainActor
 final class AppModel: ObservableObject {
-    static let refreshTaskID = "com.arlongchien.RunnerApp.refresh"
+    nonisolated static let refreshTaskID = "com.arlongchien.RunnerApp.refresh"
     static let refreshInterval: TimeInterval = 6 * 3600
 
     let raceStore: RaceStore
@@ -79,7 +79,7 @@ final class AppModel: ObservableObject {
     func tapReminder(_ race: Race) async {
         if !reminderStore.contains(race.id) {
             await refreshAuthorization()
-            if authorization == .notDetermined, signupPhase(of: race, today: now()) != .closed {
+            if authorization == .notDetermined, ReminderPlanner.canSetReminder(for: race, now: now()) {
                 primerRace = race
                 return
             }
@@ -117,6 +117,8 @@ final class AppModel: ObservableObject {
             return .removed
         }
         if signupPhase(of: race, today: now()) == .closed { return .closed }
+        // 排不出任何提醒就不收，也不問權限（否則會顯示「已設提醒」卻永遠不響）。
+        guard ReminderPlanner.canSetReminder(for: race, now: now()) else { return .tooLate }
         guard reminderStore.add(race.id) else { return .full }
         // 授權要先問完再重排：scheduler 在未授權時不會排任何通知。已決定過時系統會直接回覆、不再彈窗。
         await requestAuthorization()

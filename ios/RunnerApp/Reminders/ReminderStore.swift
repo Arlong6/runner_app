@@ -48,5 +48,6 @@ final class ReminderStore: ObservableObject {
     func remove(_ id: String) {
         raceIDs.removeAll { $0 == id }
         defaults.set(raceIDs, forKey: Keys.raceIDs)
+        wasUnannounced.remove(id)
     }
 }

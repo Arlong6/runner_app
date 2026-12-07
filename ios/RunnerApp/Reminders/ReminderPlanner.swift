@@ -39,6 +39,16 @@ enum ReminderPlanner {
         ])
     }
 
+    /// 現在設提醒會不會有東西可排。已截止不行；報名日未公布可以（公布時會通知）；
+    /// 其餘要看 `plan` 現在是否還排得出至少一則（例如即將截止已過截止前一天 09:00、或開放中但沒有截止日就排不出）。
+    static func canSetReminder(for race: Race, now: Date) -> Bool {
+        switch signupPhase(of: race, today: now) {
+        case .closed: return false
+        case .unannounced: return true
+        case .notYetOpen, .open: return !plan(for: race, now: now, announcedAlreadySent: false).isEmpty
+        }
+    }
+
     /// 賽事由「未公布」變為有日期時，立即（now + 5 秒）通知。
     static func announcement(for race: Race, now: Date) -> PlannedNotification {
         let body: String
