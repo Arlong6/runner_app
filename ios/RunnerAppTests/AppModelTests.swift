@@ -12,11 +12,13 @@ private struct LoggingLoader: RaceLoading {
 
 private final class LoggingCenter: NotificationCenterProtocol, @unchecked Sendable {
     let log: Log
+    var status: UNAuthorizationStatus = .authorized
+    var pending: [String] = []
     init(log: Log) { self.log = log }
-    func pendingIDs() async -> [String] { log.events.append("reschedule"); return [] }
-    func remove(ids: [String]) {}
-    func add(_ n: PlannedNotification) async throws {}
-    func authorizationStatus() async -> UNAuthorizationStatus { .authorized }
+    func pendingIDs() async -> [String] { log.events.append("reschedule"); return pending }
+    func remove(ids: [String]) { pending.removeAll { ids.contains($0) } }
+    func add(_ n: PlannedNotification) async throws { pending.append(n.id) }
+    func authorizationStatus() async -> UNAuthorizationStatus { status }
 }
 
 @MainActor
@@ -45,17 +47,26 @@ final class AppModelTests: XCTestCase {
         """
     }
 
-    private func makeModel(_ rows: [String]) -> AppModel {
+    private func makeModel(_ rows: [String], now: Date? = nil) -> AppModel {
         let data = Data("[\(rows.joined(separator: ","))]".utf8)
         let raceStore = RaceStore(loader: LoggingLoader(log: log, data: data),
                                   cacheURL: dir.appendingPathComponent("c.json"), snapshot: data)
         let reminders = ReminderStore(defaults: defaults)
-        let scheduler = ReminderScheduler(center: LoggingCenter(log: log), store: reminders)
-        let fixed = nowDate
+        let scheduler = ReminderScheduler(center: center, store: reminders)
+        let fixed = now ?? nowDate
+        let grant = grantOnPrompt
         return AppModel(raceStore: raceStore, reminderStore: reminders, scheduler: scheduler,
                         now: { fixed }, submitRefreshRequest: { [unowned self] in self.submitted.append($0) },
-                        requestAuthorization: { [log] in log.events.append("authorize") })
+                        requestAuthorization: { [log, center] in
+                            log.events.append("authorize")
+                            if center.status == .notDetermined { center.status = grant }
+                        },
+                        authorizationStatus: { [center] in center.status })
     }
+
+    private lazy var center = LoggingCenter(log: log)
+    /// 系統詢問時使用者的選擇（只在權限未決定時才會詢問）。
+    private var grantOnPrompt: UNAuthorizationStatus = .authorized
 
     func testForegroundRefreshesThenReschedules() async {
         let model = makeModel([raceJSON("a")])
@@ -100,5 +111,91 @@ final class AppModelTests: XCTestCase {
         let result = await model.toggleReminder(model.raceStore.races[0])
         XCTAssertEqual(result, .full)
         XCTAssertFalse(model.reminderStore.contains("extra"))
+    }
+
+    // MARK: - 畫面上的設提醒流程
+
+    func testFirstReminderWithUndeterminedPermissionShowsPrimerWithoutAdding() async {
+        center.status = .notDetermined
+        let model = makeModel([raceJSON("a")])
+        await model.tapReminder(model.raceStore.races[0])
+        XCTAssertEqual(model.primerRace?.id, "a")
+        XCTAssertFalse(model.reminderStore.contains("a"))
+        XCTAssertFalse(log.events.contains("authorize"), "說明頁按「好」之前不可跳系統詢問")
+    }
+
+    func testConfirmPrimerAddsReminderAndAsksSystem() async {
+        center.status = .notDetermined
+        let model = makeModel([raceJSON("a")])
+        await model.tapReminder(model.raceStore.races[0])
+        await model.confirmPrimer()
+        XCTAssertNil(model.primerRace)
+        XCTAssertTrue(model.reminderStore.contains("a"))
+        XCTAssertEqual(log.events, ["authorize", "reschedule"])
+        XCTAssertEqual(model.authorization, .authorized)
+        XCTAssertNil(model.notice)
+    }
+
+    func testDeniedPermissionStillRecordsReminderAndShowsSettingsHint() async {
+        center.status = .denied
+        let model = makeModel([raceJSON("a")])
+        await model.tapReminder(model.raceStore.races[0])
+        XCTAssertNil(model.primerRace)
+        XCTAssertTrue(model.reminderStore.contains("a"))
+        XCTAssertEqual(model.notice, .denied)
+        XCTAssertEqual(center.status, .denied, "不可再次觸發系統詢問")
+    }
+
+    func testDenyingAtSystemPromptShowsSettingsHint() async {
+        center.status = .notDetermined
+        grantOnPrompt = .denied
+        let model = makeModel([raceJSON("a")])
+        await model.tapReminder(model.raceStore.races[0])
+        await model.confirmPrimer()
+        XCTAssertTrue(model.reminderStore.contains("a"))
+        XCTAssertEqual(model.notice, .denied)
+    }
+
+    func testTapWhenFullShowsNotice() async {
+        let model = makeModel([raceJSON("extra")])
+        for i in 0..<ReminderStore.limit { model.reminderStore.add("x\(i)") }
+        await model.tapReminder(model.raceStore.races[0])
+        XCTAssertEqual(model.notice, .full)
+    }
+
+    func testTapOnRemindedRaceRemovesWithoutPrimer() async {
+        center.status = .notDetermined
+        let model = makeModel([raceJSON("a")])
+        model.reminderStore.add("a")
+        await model.tapReminder(model.raceStore.races[0])
+        XCTAssertFalse(model.reminderStore.contains("a"))
+        XCTAssertNil(model.primerRace)
+    }
+
+    func testRemoveReminderByIDWorksForRemovedRaceData() async {
+        let model = makeModel([raceJSON("a")])
+        model.reminderStore.add("gone")
+        await model.removeReminder(id: "gone")
+        XCTAssertFalse(model.reminderStore.contains("gone"))
+    }
+
+    /// 手動驗證腳本的單元版：明天開報的賽事，早上 8 點設提醒 → 待發 2 則（今天 09:00、明天 09:00）。
+    func testRaceOpeningTomorrowSchedulesTwoPending() async {
+        let row = """
+        {"cid":"t","name":"T","start":"2027-03-14","end":"2027-03-15","place":"臺北市",
+         "distances":["42.195K"],"status":"","signup_start":"2026-12-11","deadline":"2027-01-31",
+         "url":"https://example.com/t"}
+        """
+        let eightAM = TaipeiCalendar.calendar.date(bySettingHour: 8, minute: 0, second: 0, of: nowDate)!
+        let model = makeModel([row], now: eightAM)
+        await model.tapReminder(model.raceStore.races[0])
+        XCTAssertEqual(center.pending.sorted(), ["runner.t.opensIn1", "runner.t.opensToday"])
+    }
+
+    func testForegroundRefreshesAuthorization() async {
+        center.status = .denied
+        let model = makeModel([raceJSON("a")])
+        await model.onLaunchOrForeground()
+        XCTAssertEqual(model.authorization, .denied)
     }
 }

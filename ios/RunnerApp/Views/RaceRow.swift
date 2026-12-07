@@ -1,0 +1,66 @@
+import SwiftUI
+
+struct RaceRow: View {
+    let race: Race
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var reminders: ReminderStore
+
+    var body: some View {
+        let badge = SignupBadge(race: race, now: model.currentDate)
+        let isOn = reminders.contains(race.id)
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                SignupBadgeView(badge: badge)
+                Text(race.name)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(summary)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Button {
+                Task { await model.tapReminder(race) }
+            } label: {
+                Image(systemName: isOn ? "bell.fill" : "bell")
+                    .font(.title3)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .tint(isOn ? .accentColor : .secondary)
+            .disabled(badge == .closed && !isOn)
+            .accessibilityLabel(isOn ? "取消提醒" : "設提醒")
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var summary: String {
+        [RaceFormat.monthDay(race.start), race.place, RaceFormat.distances(race, separator: " ")]
+            .filter { !$0.isEmpty }
+            .joined(separator: "  ")
+    }
+}
+
+struct SignupBadgeView: View {
+    let badge: SignupBadge
+
+    var body: some View {
+        Text(badge.text)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(color.opacity(0.15), in: Capsule())
+    }
+
+    private var color: Color {
+        switch badge {
+        case .opens: return .blue
+        case .open: return .green
+        case .closingSoon: return .orange
+        case .unannounced, .closed: return .secondary
+        }
+    }
+}

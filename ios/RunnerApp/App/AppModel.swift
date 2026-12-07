@@ -6,6 +6,12 @@ enum ToggleResult: Equatable {
     case added, removed, full, closed
 }
 
+/// 設提醒後要給使用者的提示。
+enum ReminderNotice: Identifiable, Equatable {
+    case full, denied
+    var id: Self { self }
+}
+
 @MainActor
 final class AppModel: ObservableObject {
     static let refreshTaskID = "com.arlongchien.RunnerApp.refresh"
@@ -17,12 +23,21 @@ final class AppModel: ObservableObject {
     private let now: () -> Date
     private let submitRefreshRequest: (Date) -> Void
     private let requestAuthorization: () async -> Void
+    private let readAuthorization: () async -> UNAuthorizationStatus
+
+    /// 通知權限（啟動、回前景、設提醒後重讀）。
+    @Published private(set) var authorization: UNAuthorizationStatus = .notDetermined
+    /// 首次設提醒且權限未決定時，先顯示說明頁的賽事。
+    @Published var primerRace: Race?
+    @Published var notice: ReminderNotice?
 
     init(raceStore: RaceStore, reminderStore: ReminderStore, scheduler: ReminderScheduler,
          now: @escaping () -> Date = Date.init,
          submitRefreshRequest: @escaping (Date) -> Void = AppModel.submitToSystem,
-         requestAuthorization: @escaping () async -> Void = AppModel.requestSystemAuthorization) {
+         requestAuthorization: @escaping () async -> Void = AppModel.requestSystemAuthorization,
+         authorizationStatus: @escaping () async -> UNAuthorizationStatus = AppModel.systemAuthorizationStatus) {
         self.requestAuthorization = requestAuthorization
+        self.readAuthorization = authorizationStatus
         self.raceStore = raceStore
         self.reminderStore = reminderStore
         self.scheduler = scheduler
@@ -44,11 +59,55 @@ final class AppModel: ObservableObject {
         return AppModel(raceStore: raceStore, reminderStore: reminderStore, scheduler: scheduler)
     }
 
+    /// 畫面判斷報名狀態用的「現在」。
+    var currentDate: Date { now() }
+
     /// 啟動或回到前景：更新資料 → 重排提醒，並確保下一次背景更新已排入。
     func onLaunchOrForeground() async {
         scheduleNextRefresh()
         await raceStore.refresh()
         await scheduler.reschedule(races: raceStore.races, now: now())
+        await refreshAuthorization()
+    }
+
+    func refreshAuthorization() async {
+        authorization = await readAuthorization()
+    }
+
+    /// 畫面上的鈴鐺／設提醒按鈕。權限未決定時先顯示說明頁（不直接跳系統詢問）；
+    /// 權限被拒時照樣記下提醒，並提示到設定開啟（系統不會再次詢問）。
+    func tapReminder(_ race: Race) async {
+        if !reminderStore.contains(race.id) {
+            await refreshAuthorization()
+            if authorization == .notDetermined, signupPhase(of: race, today: now()) != .closed {
+                primerRace = race
+                return
+            }
+        }
+        await applyToggle(race)
+    }
+
+    /// 說明頁按「好」：設提醒，並由系統詢問通知權限。
+    func confirmPrimer() async {
+        guard let race = primerRace else { return }
+        primerRace = nil
+        await applyToggle(race)
+    }
+
+    /// 以 cid 取消（「我的提醒」裡資料已移除的場次沒有 `Race` 可用）。
+    func removeReminder(id: String) async {
+        reminderStore.remove(id)
+        await scheduler.reschedule(races: raceStore.races, now: now())
+    }
+
+    private func applyToggle(_ race: Race) async {
+        let result = await toggleReminder(race)
+        await refreshAuthorization()
+        switch result {
+        case .full: notice = .full
+        case .added where authorization == .denied: notice = .denied
+        default: break
+        }
     }
 
     func toggleReminder(_ race: Race) async -> ToggleResult {
@@ -78,6 +137,10 @@ final class AppModel: ObservableObject {
 
     nonisolated static func requestSystemAuthorization() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+    }
+
+    nonisolated static func systemAuthorizationStatus() async -> UNAuthorizationStatus {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
 
     nonisolated static func submitToSystem(earliest: Date) {
