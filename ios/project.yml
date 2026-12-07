@@ -20,10 +20,6 @@ targets:
     platform: iOS
     sources:
       - path: RunnerApp
-        excludes:
-          - PrivacyInfo.xcprivacy
-    resources:
-      - path: RunnerApp/PrivacyInfo.xcprivacy
     info:
       path: RunnerApp/Info.plist
       properties:
@@ -39,7 +35,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "路跑行事曆"
+        INFOPLIST_KEY_CFBundleDisplayName: "跑賽提醒"
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_USER_SCRIPT_SANDBOXING: YES

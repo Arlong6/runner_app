@@ -1,0 +1,13 @@
+This app lists publicly announced running races in Taiwan and sets LOCAL notifications (UNUserNotificationCenter) that remind the user before a race's registration opens or closes.
+
+- No account or login. No server-side user data; the reminder list is stored only on the device (UserDefaults).
+- No tracking, no analytics, no ads, no in-app purchases.
+- Race data (name, date, place, distances, registration dates) are public factual information fetched from our static JSON file (https://runner-app-jet.vercel.app/races.json). Every race shows its data source and links back to the original registration page; the app does not register users itself.
+- Native features: filtering by region and distance, per-race detail, local reminders, "My Reminders" screen, offline bundled snapshot.
+- Notifications permission is requested only after the user taps the reminder button and confirms an in-app explanation screen.
+- Background App Refresh (BGAppRefreshTask) is used only to refresh race data and reschedule local reminders.
+- Data rights holders can request removal at arlongapp@gmail.com (shown on the About screen).
+
+審核備註（中文）：本機提醒、地區與距離篩選為原生功能；賽事資料為公開事實並連回來源；無登入、無追蹤。
+
+Contact: arlongapp@gmail.com
