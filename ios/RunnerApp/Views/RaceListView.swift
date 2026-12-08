@@ -33,6 +33,7 @@ struct RaceListView: View {
                     }
                     ForEach(shownUpcoming) { race in
                         NavigationLink(value: race.id) { RaceRow(race: race) }
+                            .accessibilityIdentifier("race.\(race.id)")
                     }
                 }
 
@@ -43,6 +44,7 @@ struct RaceListView: View {
                         }
                         ForEach(shownLater) { race in
                             NavigationLink(value: race.id) { RaceRow(race: race) }
+                            .accessibilityIdentifier("race.\(race.id)")
                         }
                     }
                 } else if !shownLater.isEmpty {

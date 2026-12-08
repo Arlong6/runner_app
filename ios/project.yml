@@ -23,10 +23,13 @@ targets:
     info:
       path: RunnerApp/Info.plist
       properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         BGTaskSchedulerPermittedIdentifiers:
           - com.arlongchien.RunnerApp.refresh
         UIBackgroundModes:
           - fetch
+        ITSAppUsesNonExemptEncryption: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.arlongchien.RunnerApp
@@ -51,3 +54,31 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: RunnerApp
+
+  RunnerAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: RunnerAppUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.arlongchien.RunnerApp.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: RunnerApp
+    dependencies:
+      - target: RunnerApp
+
+schemes:
+  RunnerApp:
+    build:
+      targets:
+        RunnerApp: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - RunnerAppTests
+        - RunnerAppUITests
+    archive:
+      config: Release

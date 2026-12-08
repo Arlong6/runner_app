@@ -37,6 +37,7 @@ struct RaceRow: View {
                 .tint(isOn ? .accentColor : .secondary)
                 .disabled(badge == .closed && !isOn)
                 .accessibilityLabel(isOn ? "取消提醒" : "設提醒")
+                .accessibilityIdentifier("bell.\(race.id)")
             }
         }
         .padding(.vertical, 4)

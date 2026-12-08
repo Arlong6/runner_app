@@ -1,6 +1,6 @@
-# RunnerApp 開發指令：make generate / make test
+# RunnerApp 開發指令：make generate / make test（單元測試）/ make uitest（UI 測試，較慢）
 
-.PHONY: generate test snapshot
+.PHONY: generate test uitest snapshot
 
 DERIVED_DATA := $(CURDIR)/build
 
@@ -22,6 +22,17 @@ test: generate
 	  -destination '$(TEST_DESTINATION)' \
 	  -derivedDataPath $(DERIVED_DATA) \
 	  -only-testing:RunnerAppTests \
+	  -quiet
+
+# UI 測試（XCUITest，會在模擬器開 App 點畫面；比 make test 慢，平常改程式跑 make test 即可）
+uitest: generate
+	@test -n "$(TEST_DESTINATION)" || { echo "$(NO_SIMULATOR)" >&2; exit 1; }
+	xcodebuild test \
+	  -project RunnerApp.xcodeproj \
+	  -scheme RunnerApp \
+	  -destination '$(TEST_DESTINATION)' \
+	  -derivedDataPath $(DERIVED_DATA) \
+	  -only-testing:RunnerAppUITests \
 	  -quiet
 
 # 把網站資料複製成內附快照（發版前跑一次）

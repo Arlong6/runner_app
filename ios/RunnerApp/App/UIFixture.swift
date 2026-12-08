@@ -12,6 +12,8 @@ import UserNotifications
 ///     -uiPrimer                     開啟通知說明頁
 ///     -uiAuth denied|authorized|notDetermined   覆寫權限狀態（不跳系統詢問）
 ///     -uiAutoRemind <cid>           啟動後對該場按「設提醒」，並在主控台印出待發通知
+///     -uiStore                      商店截圖用：改用內附的真實快照、真實的今天（取代 -uiFixture 的測試資料）
+///     -uiReminders <cid,cid,...>    -uiStore 時預先設好的提醒（-uiTab/-uiDetail/-uiRegion/-uiDistance/-uiAuth 一樣可用）
 struct UIFixture {
     let tab: String?
     let detailID: String?
@@ -22,7 +24,7 @@ struct UIFixture {
 
     static let current: UIFixture? = {
         let args = ProcessInfo.processInfo.arguments
-        guard args.contains("-uiFixture") else { return nil }
+        guard args.contains("-uiFixture") || args.contains("-uiStore") else { return nil }
         func value(_ key: String) -> String? {
             guard let i = args.firstIndex(of: key), i + 1 < args.count else { return nil }
             return args[i + 1]
@@ -41,6 +43,18 @@ struct UIFixture {
     }()
 
     static var isOffline: Bool { ProcessInfo.processInfo.arguments.contains("-uiOffline") }
+
+    /// 商店截圖模式：真實資料（App 內附快照）＋真實日期。
+    static var isStore: Bool { ProcessInfo.processInfo.arguments.contains("-uiStore") }
+
+    static var storeReminderIDs: [String] {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-uiReminders"), i + 1 < args.count else { return [] }
+        return args[i + 1].split(separator: ",").map(String.init)
+    }
+
+    static let storeJSON: Data = Bundle.main.url(forResource: "races-snapshot", withExtension: "json")
+        .flatMap { try? Data(contentsOf: $0) } ?? Data("[]".utf8)
 
     static var authOverride: UNAuthorizationStatus? {
         let args = ProcessInfo.processInfo.arguments
@@ -64,7 +78,7 @@ struct UIFixture {
     private struct Loader: RaceLoading {
         func load() async throws -> Data {
             if UIFixture.isOffline { throw URLError(.notConnectedToInternet) }
-            return UIFixture.racesJSON
+            return UIFixture.isStore ? UIFixture.storeJSON : UIFixture.racesJSON
         }
     }
 
@@ -73,18 +87,18 @@ struct UIFixture {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("uiFixture")
         try? FileManager.default.removeItem(at: dir)
         let raceStore = RaceStore(loader: Loader(), cacheURL: dir.appendingPathComponent("races-cache.json"),
-                                  snapshot: racesJSON)
+                                  snapshot: isStore ? storeJSON : racesJSON)
         let suite = "uiFixture"
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         let reminderStore = ReminderStore(defaults: defaults)
-        reminderIDs.forEach { reminderStore.add($0) }
+        (isStore ? storeReminderIDs : reminderIDs).forEach { reminderStore.add($0) }
         let scheduler = ReminderScheduler(center: SystemNotificationCenter(), store: reminderStore)
         let override = authOverride
         let request: () async -> Void = override == nil ? AppModel.requestSystemAuthorization : {}
         return AppModel(
             raceStore: raceStore, reminderStore: reminderStore, scheduler: scheduler,
-            now: { today }, submitRefreshRequest: { _ in },
+            now: { isStore ? Date() : today }, submitRefreshRequest: { _ in },
             requestAuthorization: request,
             authorizationStatus: {
                 if let override { return override }
