@@ -67,3 +67,18 @@ targets:
         TEST_TARGET_NAME: RunnerApp
     dependencies:
       - target: RunnerApp
+
+schemes:
+  RunnerApp:
+    build:
+      targets:
+        RunnerApp: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - RunnerAppTests
+        - RunnerAppUITests
+    archive:
+      config: Release

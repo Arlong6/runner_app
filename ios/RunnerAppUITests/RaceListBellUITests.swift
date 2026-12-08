@@ -34,7 +34,7 @@ final class RaceListBellUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 10), "找不到 fx-soon 這一列")
         XCTAssertTrue(app.staticTexts["即將截止"].exists)
         // 對照組：可以設提醒的賽事確實找得到鈴鐺，避免「找不到」只是因為識別碼不存在。
-        XCTAssertTrue(app.buttons["bell.fx-tomorrow"].exists, "對照組 fx-tomorrow 應有鈴鐺")
+        XCTAssertTrue(app.buttons["bell.fx-notyet"].exists, "對照組 fx-notyet 應有鈴鐺")
         XCTAssertFalse(app.buttons["bell.fx-soon"].exists, "即將截止且排不出提醒的賽事不應有鈴鐺")
     }
 }
