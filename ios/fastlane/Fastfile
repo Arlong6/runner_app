@@ -1,0 +1,15 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "上傳 App Store 文案與截圖（不上傳 build、不送審）。需要環境變數 ASC_KEY_ID、ASC_ISSUER_ID"
+  lane :upload_listing do
+    key_id = ENV.fetch("ASC_KEY_ID") { UI.user_error!("請設定環境變數 ASC_KEY_ID") }
+    issuer_id = ENV.fetch("ASC_ISSUER_ID") { UI.user_error!("請設定環境變數 ASC_ISSUER_ID") }
+    app_store_connect_api_key(
+      key_id: key_id,
+      issuer_id: issuer_id,
+      key_filepath: File.expand_path("~/.appstoreconnect/private_keys/AuthKey_#{key_id}.p8")
+    )
+    deliver
+  end
+end

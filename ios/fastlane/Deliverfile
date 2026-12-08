@@ -1,0 +1,16 @@
+# fastlane deliver：把 fastlane/metadata 與 fastlane/screenshots 傳到 App Store Connect（不傳 build、不送審）。
+# 執行：cd ios && ASC_KEY_ID=... ASC_ISSUER_ID=... fastlane upload_listing（見 Fastfile）
+# 本 repo 是公開的：金鑰 ID、Issuer ID、電話一律不放進版控。電話在 App Store Connect 網頁上填。
+app_identifier("com.arlongchien.RunnerApp")
+skip_binary_upload(true)
+overwrite_screenshots(true)
+submit_for_review(false)
+force(true)
+precheck_include_in_app_purchases(false)
+
+app_review_information(
+  first_name: "Chuang Lung",
+  last_name: "Chien",
+  email_address: "arlongapp@gmail.com",
+  notes: File.read(File.join(FastlaneCore::FastlaneFolder.path, "metadata/review_information/notes.txt")).strip
+)
