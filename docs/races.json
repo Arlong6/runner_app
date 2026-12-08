@@ -1091,6 +1091,24 @@
 "detail_checked": null
 },
 {
+"cid": "13290",
+"name": "最強市民飆5K－新北市5000公尺挑戰賽 一月場",
+"start": "2027-01-13",
+"end": "2027-01-14",
+"place": "新北市",
+"distances": [
+"5K"
+],
+"signup_start": "2027-01-04",
+"deadline": "2027-01-10",
+"status": "01-10截止",
+"organizer": "捷迅股份有限公司",
+"venue": "新北市板橋第一運動場(新北市板橋區深丘里漢生東路278號)",
+"course": {},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13290",
+"detail_checked": "2026-12-08"
+},
+{
 "cid": "13237",
 "name": "2027 休士頓馬拉松",
 "start": "2027-01-16",
@@ -1550,8 +1568,8 @@
 "5K"
 ],
 "signup_start": null,
-"deadline": null,
-"status": "報名時間未定",
+"deadline": "2027-01-10",
+"status": "01-10截止",
 "organizer": "",
 "venue": "東海大學",
 "course": {},
@@ -1694,6 +1712,24 @@
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13162",
 "detail_checked": "2026-12-07"
+},
+{
+"cid": "13291",
+"name": "最強市民飆5K－新北市5000公尺挑戰賽 二月場",
+"start": "2027-02-24",
+"end": "2027-02-25",
+"place": "新北市",
+"distances": [
+"5K"
+],
+"signup_start": "2027-02-15",
+"deadline": "2027-02-21",
+"status": "02-21截止",
+"organizer": "捷迅股份有限公司",
+"venue": "新北市新莊田徑場(新北市新莊區中華路一段)",
+"course": {},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13291",
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13173",
@@ -2223,6 +2259,30 @@
 "detail_checked": "2026-12-08"
 },
 {
+"cid": "13292",
+"name": "最強市民飆5K－新北市5000公尺挑戰賽 三月場 (萬金石聯名場)",
+"start": "2027-03-18",
+"end": "2027-03-19",
+"place": "新北市",
+"distances": [
+"5K"
+],
+"signup_start": "2027-03-08",
+"deadline": "2027-03-14",
+"status": "03-14截止",
+"organizer": "捷迅股份有限公司",
+"venue": "新北市新莊田徑場(新北市新莊區中華路一段)",
+"course": {
+"terrain": "北海岸 台2線",
+"elevation": "官方未公布;海岸平路、起伏小",
+"difficulty": "★★☆☆☆ 平快海景,台灣唯一 World Athletics 標籤賽",
+"highlight": "沿北海岸台2線,經龜吼漁港、野柳地質公園、萬里隧道,海景開闊。",
+"route_url": "https://wanjinshi-marathon.com.tw/en/course-map/"
+},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13292",
+"detail_checked": "2026-12-08"
+},
+{
 "cid": "13257",
 "name": "2027 第十一屆馬祖北竿硬地超級馬拉松",
 "start": "2027-03-19",
@@ -2584,7 +2644,7 @@
 "venue": "竹崎公園風雨球場停車場(嘉義縣竹崎鄉竹崎村中山路5號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13212",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13158",
@@ -2598,14 +2658,14 @@
 "6K",
 "2.5K"
 ],
-"signup_start": null,
-"deadline": null,
+"signup_start": "2026-09-24",
+"deadline": "2027-02-17",
 "status": "原2027/03/20因故改期至2026/04/03",
-"organizer": "",
+"organizer": "宜蘭縣冬山鄉中山社區發展協會",
 "venue": "順安國小中山分校(宜蘭縣冬山鄉中山村舊寮路55號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13158",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13260",
@@ -2623,7 +2683,7 @@
 "venue": "米蘭",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13260",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13259",
@@ -2673,14 +2733,14 @@
 "5K",
 "3K"
 ],
-"signup_start": null,
+"signup_start": "2026-12-03",
 "deadline": "2027-01-19",
 "status": "01-19截止",
 "organizer": "彰化縣體育會                            、                                台灣柏釧企業股份有限公司",
 "venue": "BC台灣柏釧企業股份有限公司(彰化縣彰化市彰南路六段131號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13184",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13261",
@@ -2719,7 +2779,7 @@
 "venue": "宜蘭縣宜蘭運動公園（宜蘭縣宜蘭市中山路一段755號）",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13214",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13002",
@@ -2738,7 +2798,7 @@
 "venue": "西螺大橋廣場(雲林縣西螺鎮大橋路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13002",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13287",
@@ -2798,7 +2858,7 @@
 "venue": "總統府(台北市中正區凱達格蘭大道)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13255",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13213",
@@ -2819,7 +2879,7 @@
 "venue": "正王府雷安宮(臺南市七股區十份里53之2號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13213",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13192",
@@ -2832,14 +2892,14 @@
 "10K",
 "5K"
 ],
-"signup_start": "2026-11-17",
+"signup_start": "2026-11-24",
 "deadline": "2027-02-19",
 "status": "02-19截止",
 "organizer": "ELLE Taiwan                            、                                台灣赫斯特媒體(股)公司",
 "venue": "大佳河濱公園8號水門圓形廣場(臺北市中山區濱江街5號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13192",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13135",
@@ -2859,7 +2919,7 @@
 "venue": "潭雅神綠園道 神岡和平場站(台中市神岡區和平路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13135",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13137",
@@ -2872,14 +2932,14 @@
 "10K",
 "5K"
 ],
-"signup_start": null,
+"signup_start": "2026-10-01",
 "deadline": "2026-12-31",
 "status": "12-31截止",
 "organizer": "港都科技三三會/順發公益運動協會/順發電腦",
 "venue": "高雄港灣文化廊帶（駁二x高流）(高雄市苓雅區苓洲里)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13137",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13264",
@@ -2897,7 +2957,7 @@
 "venue": "曼徹斯特",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13264",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13262",
@@ -2916,7 +2976,7 @@
 "venue": "富士北六公園",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13262",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13263",
@@ -2945,14 +3005,14 @@
 "distances": [
 "51.2K"
 ],
-"signup_start": null,
+"signup_start": "2026-11-19",
 "deadline": "2027-01-22",
 "status": "01-22截止",
 "organizer": "新北市政府觀光旅遊局",
 "venue": "福容大飯店福隆（彩虹橋前廣場）(新北市貢寮區福隆里福隆街41號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13225",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13265",
@@ -3010,7 +3070,7 @@
 "venue": "和平運動公園(臺中市和平區東關路一段松鶴二巷)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13188",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13269",
@@ -3028,7 +3088,7 @@
 "venue": "新竹市十八尖山(新竹市東區東山里寶山路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13269",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13267",
@@ -3048,7 +3108,7 @@
 "venue": "漢堡，德國",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13267",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13268",
@@ -3067,7 +3127,7 @@
 "venue": "馬德里",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13268",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13282",
@@ -3087,7 +3147,7 @@
 "venue": "愛情森林公園(新竹縣橫山鄉力行村中山街一段17號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13282",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13270",
@@ -3105,7 +3165,7 @@
 "venue": "布拉格",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13270",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13280",
@@ -3125,7 +3185,7 @@
 "venue": "普法道濟寺(臺南市安南區淵中里本田路三段266號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13280",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13271",
@@ -3143,7 +3203,7 @@
 "venue": "哥本哈根",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13271",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13272",
@@ -3162,7 +3222,7 @@
 "venue": "日內瓦",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13272",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13273",
@@ -3202,7 +3262,7 @@
 "venue": "大佳河濱公園(臺北市中山區新庄里濱江街5號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13228",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13274",
@@ -3220,7 +3280,7 @@
 "venue": "開普敦",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13274",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13208",
@@ -3234,14 +3294,14 @@
 "5K",
 "3K"
 ],
-"signup_start": null,
+"signup_start": "2026-12-15",
 "deadline": "2027-03-31",
 "status": "03-31截止",
 "organizer": "雲林縣三鐵運動協會",
 "venue": "中興會堂(南投縣南投市光榮里光榮北路1號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13208",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13278",
@@ -3262,7 +3322,7 @@
 "venue": "將軍漁港(台南市將軍區平沙里156.157號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13278",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13277",
@@ -3283,7 +3343,7 @@
 "venue": "里約熱內盧",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13277",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13275",
@@ -3301,7 +3361,7 @@
 "venue": "斯德哥爾摩",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13275",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13276",
@@ -3322,7 +3382,7 @@
 "venue": "愛丁堡",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13276",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13210",
@@ -3343,7 +3403,50 @@
 "venue": "斗六梅林公園(雲林縣斗六市梅南路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13210",
-"detail_checked": null
+"detail_checked": "2026-12-08"
+},
+{
+"cid": "13288",
+"name": "2027 巴塔哥尼亞國際馬拉松",
+"start": "2027-09-04",
+"end": "2027-09-05",
+"place": "智利",
+"distances": [
+"42K",
+"30K",
+"21K",
+"15K",
+"10K"
+],
+"signup_start": "2026-06-22",
+"deadline": "2027-05-17",
+"status": "05-17截止",
+"organizer": "",
+"venue": "智利百內國家公園週邊地區",
+"course": {},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13288",
+"detail_checked": "2026-12-08"
+},
+{
+"cid": "13289",
+"name": "2027 Ultra Paine®",
+"start": "2027-09-25",
+"end": "2027-09-26",
+"place": "智利",
+"distances": [
+"50K",
+"35K",
+"21K",
+"14K"
+],
+"signup_start": "2026-06-08",
+"deadline": "2027-05-30",
+"status": "05-30截止",
+"organizer": "",
+"venue": "智利百內國家公園週邊地區",
+"course": {},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13289",
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13232",
@@ -3362,7 +3465,7 @@
 "venue": "新北市蘆洲區二重疏洪道微風運河及周邊道路",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13232",
-"detail_checked": null
+"detail_checked": "2026-12-08"
 },
 {
 "cid": "13218",
