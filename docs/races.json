@@ -3489,6 +3489,27 @@
 "detail_checked": "2026-12-09"
 },
 {
+"cid": "13293",
+"name": "2027板橋馬拉松路跑賽",
+"start": "2027-11-14",
+"end": "2027-11-15",
+"place": "新北市",
+"distances": [
+"42K",
+"21K",
+"10K",
+"5K"
+],
+"signup_start": null,
+"deadline": null,
+"status": "報名時間未定",
+"organizer": "新北市越野長跑協會",
+"venue": "浮洲橋下堤外自行車道(新北市板橋區環河路)",
+"course": {},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13293",
+"detail_checked": "2026-12-09"
+},
+{
 "cid": "13233",
 "name": "2027 屏東墾丁日本航空國際馬拉松",
 "start": "2027-11-21",
