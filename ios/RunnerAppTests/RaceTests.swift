@@ -18,6 +18,32 @@ final class RaceTests: XCTestCase {
              status: status, url: URL(string: url)!)
     }
 
+    private func decodeOne(officialURL: String?) throws -> Race {
+        let field = officialURL.map { ",\"official_url\":\"\($0)\"" } ?? ",\"official_url\":null"
+        let json = """
+        [{"cid":"o","name":"o","start":"2027-03-01","end":"2027-03-02","place":"臺北市",
+          "url":"https://running.biji.co/x"\(field)}]
+        """
+        return try XCTUnwrap(JSONDecoder().decode([Race].self, from: Data(json.utf8)).first)
+    }
+
+    func testDecodesOfficialURL() throws {
+        XCTAssertEqual(try decodeOne(officialURL: "https://www.marathon.tokyo/").officialURL,
+                       URL(string: "https://www.marathon.tokyo/"))
+    }
+
+    func testNullOrBadOfficialURLDecodesAsNil() throws {
+        XCTAssertNil(try decodeOne(officialURL: nil).officialURL)
+        XCTAssertNil(try decodeOne(officialURL: "").officialURL)
+        XCTAssertNil(try decodeOne(officialURL: "not a url").officialURL)
+    }
+
+    func testInfoURLPrefersOfficialSite() throws {
+        XCTAssertEqual(try decodeOne(officialURL: "https://www.marathon.tokyo/").infoURL,
+                       URL(string: "https://www.marathon.tokyo/"))
+        XCTAssertEqual(try decodeOne(officialURL: nil).infoURL, URL(string: "https://running.biji.co/x"))
+    }
+
     func testDecodesAllFixtureRows() throws {
         let races = try loadRaces()
         XCTAssertEqual(races.count, 10)

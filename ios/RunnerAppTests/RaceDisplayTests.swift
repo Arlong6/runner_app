@@ -50,7 +50,7 @@ final class RaceDisplayTests: XCTestCase {
     }
 
     func testBadgeUnannouncedAndClosed() {
-        XCTAssertEqual(SignupBadge(race: race(status: "報名時間未定"), now: at("2026-12-10", 8)).text, "報名日未公布")
+        XCTAssertEqual(SignupBadge(race: race(status: "報名時間未定"), now: at("2026-12-10", 8)).text, "報名資訊見官網")
         XCTAssertEqual(SignupBadge(race: race(status: "已截止報名"), now: at("2026-12-10", 8)).text, "已截止")
     }
 
