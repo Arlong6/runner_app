@@ -58,6 +58,7 @@ class Race:
     course: dict = field(default_factory=dict)
     url: str = ""
     detail_checked: date | None = None  # 上次成功抓詳情頁的日期
+    official_url: str = ""  # 詳情頁「官方網站」連結(主辦單位),沒有就空字串
 
 
 # ---------- 抓取 ----------
@@ -192,6 +193,8 @@ _ORGANIZER = re.compile(
     r'主辦單位</div>\s*<div class="data-content">\s*(.*?)\s*</div>', re.S
 )
 # 起點:詳情頁的 google-map 連結 maps/place/<地點(地址)>
+# 詳情頁「相關連結」裡的官方網站: <a href="..." ...>官方網站</a>
+_OFFICIAL = re.compile(r'<a href="(https?://[^"]+)"[^>]*>\s*官方網站\s*</a>')
 _VENUE = re.compile(r'maps/place/([^"]+)"[^>]*google-map')
 
 
@@ -223,6 +226,10 @@ def _fetch_detail(r: Race) -> bool:
         if venue:
             r.venue = venue
             ok = True
+    um = _OFFICIAL.search(html)
+    if um:
+        r.official_url = html_lib.unescape(um.group(1)).strip()
+        ok = True
     return ok
 
 
@@ -255,6 +262,8 @@ def select_detail_targets(
     未截止且超過 refresh_days 沒檢查者。無起點者優先,其次 detail_checked 最舊,最多 cap 場。"""
     picked: list[tuple[bool, date, Race]] = []
     for r in races:
+        if is_overseas(r):
+            continue  # 國外賽不進 App,運動筆記也不寫報名日,不必佔抓取名額
         c = cache.get(r.cid) or {}
         has_venue = bool(r.venue or c.get("venue"))
         checked = r.detail_checked
@@ -294,6 +303,7 @@ def _apply_cache(r: Race, c: dict) -> None:
     r.venue = c.get("venue") or r.venue
     if c.get("detail_checked"):
         r.detail_checked = date.fromisoformat(c["detail_checked"])
+    r.official_url = c.get("official_url") or r.official_url
 
 
 # ---------- 產生 ICS ----------
@@ -465,6 +475,7 @@ def races_to_json(races: list[Race]) -> str:
             "course": r.course,
             "url": r.url,
             "detail_checked": r.detail_checked.isoformat() if r.detail_checked else None,
+            "official_url": r.official_url or None,
         }
         for r in sorted(races, key=lambda x: x.start)
     ]
@@ -517,8 +528,19 @@ def filter_by_watchlist(
 def is_taiwan(r: Race) -> bool:
     tw = ("台", "臺", "新北", "桃園", "高雄", "台中", "台南", "新竹",
           "基隆", "宜蘭", "花蓮", "台東", "臺東", "屏東", "南投",
-          "嘉義", "雲林", "彰化", "苗栗", "金門", "澎湖", "馬祖")
+          "嘉義", "雲林", "彰化", "苗栗", "金門", "澎湖", "馬祖", "連江")
     return any(k in r.place for k in tw)
+
+
+def is_overseas(r: Race) -> bool:
+    """有地點且不是台灣。地點空白視為不明,保留。"""
+    return bool(r.place) and not is_taiwan(r)
+
+
+def races_for_app(races: list[Race]) -> list[Race]:
+    """App 與網頁只收台灣賽事:國外賽多為抽籤制,運動筆記也不寫報名日,
+    放進來只會顯示成「報名日未公布」誤導使用者。個人 .ics 不受影響。"""
+    return [r for r in races if not is_overseas(r)]
 
 
 def generate_one(
@@ -633,9 +655,13 @@ def main(argv: list[str]) -> int:
     # 給靜態網頁用的全賽事資料(瀏覽→勾選→前端自己生成 .ics)
     if args.batch or args.web:
         os.makedirs("docs", exist_ok=True)
+        app_races = races_for_app(all_races)
         with open("docs/races.json", "w", encoding="utf-8") as f:
-            f.write(races_to_json(all_races))
-        print(f"已寫出 docs/races.json({len(all_races)} 場)", file=sys.stderr)
+            f.write(races_to_json(app_races))
+        print(
+            f"已寫出 docs/races.json({len(app_races)} 場,略過國外 {len(all_races) - len(app_races)} 場)",
+            file=sys.stderr,
+        )
         if args.web:
             return 0
 
