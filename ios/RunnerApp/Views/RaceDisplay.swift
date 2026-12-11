@@ -37,7 +37,7 @@ enum SignupBadge: Equatable {
         case .open(let days?): return "報名中，剩 \(days) 天"
         case .open(nil): return "報名中"
         case .closingSoon: return "即將截止"
-        case .unannounced: return "報名日未公布"
+        case .unannounced: return "報名資訊見官網"
         case .closed: return "已截止"
         }
     }

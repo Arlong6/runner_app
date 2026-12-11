@@ -39,12 +39,19 @@ enum ReminderPlanner {
         ])
     }
 
-    /// 現在設提醒會不會有東西可排。已截止不行；報名日未公布可以（公布時會通知）；
+    /// 報名日未公布的賽事，比賽要在這麼多天之後才給設「公布時通知」。
+    /// 更近的多半已在官網報名或抽籤完，資料來源只是沒寫，設了也等不到通知。
+    static let unannouncedMinDaysAhead = 60
+
+    /// 現在設提醒會不會有東西可排。已截止不行；報名日未公布要比賽夠遠（公布時會通知）；
     /// 其餘要看 `plan` 現在是否還排得出至少一則（例如即將截止已過截止前一天 09:00、或開放中但沒有截止日就排不出）。
     static func canSetReminder(for race: Race, now: Date) -> Bool {
         switch signupPhase(of: race, today: now) {
         case .closed: return false
-        case .unannounced: return true
+        case .unannounced:
+            let cal = TaipeiCalendar.calendar
+            let days = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: race.start).day ?? 0
+            return days > unannouncedMinDaysAhead
         case .notYetOpen, .open: return !plan(for: race, now: now, announcedAlreadySent: false).isEmpty
         }
     }

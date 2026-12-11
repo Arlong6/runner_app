@@ -51,12 +51,14 @@ struct RaceDetailView: View {
                 }
                 .padding(.top, 8)
 
-                if tooLate {
+                if tooLate && badge == .unannounced {
+                    note("資料來源沒有報名日期，比賽已近，報名可能已截止，請到官網確認")
+                } else if tooLate {
                     note("已無可排的提醒時間，請直接報名")
                 }
                 switch badge {
-                case .unannounced:
-                    note("報名日公布後，下次更新時會通知你")
+                case .unannounced where !tooLate:
+                    note("資料來源還沒寫報名日期，也可能已在官網開放，請先查看。設提醒的話，公布後會通知你")
                 case .closingSoon:
                     note("即將截止，請盡早到報名頁完成報名")
                 case .closed:
@@ -115,12 +117,17 @@ struct RaceDetailView: View {
 
     @ViewBuilder
     private func signupButton(_ race: Race, prominent: Bool) -> some View {
-        let label = Label("前往報名", systemImage: "arrow.up.right.square").frame(maxWidth: .infinity)
+        // 報名日未公布：導去官網（沒有官網就是資料來源頁）自己確認，而不是假設還沒開報。
+        let unannounced = signupPhase(of: race, today: model.currentDate) == .unannounced
+        let target = unannounced ? race.infoURL : race.url
+        let title = !unannounced ? "前往報名" : race.officialURL != nil ? "到官網看報名資訊" : "查看賽事頁"
+        let label = Label(title, systemImage: "arrow.up.right.square")
+            .frame(maxWidth: .infinity)
         Group {
             if prominent {
-                Button { openURL(race.url) } label: { label }.buttonStyle(.borderedProminent).tint(.orange)
+                Button { openURL(target) } label: { label }.buttonStyle(.borderedProminent).tint(.orange)
             } else {
-                Button { openURL(race.url) } label: { label }.buttonStyle(.bordered)
+                Button { openURL(target) } label: { label }.buttonStyle(.bordered)
             }
         }
         .controlSize(.large)
