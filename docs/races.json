@@ -1,113 +1,5 @@
 [
 {
-"cid": "12845",
-"name": "2026 LAVAKIDS 大鵬灣小鐵人賽",
-"start": "2026-12-05",
-"end": "2026-12-06",
-"place": "屏東縣",
-"distances": [
-"7.2K",
-"6.3K"
-],
-"signup_start": null,
-"deadline": "2026-10-04",
-"status": "已截止報名",
-"organizer": "交通部觀光署大鵬灣國家風景區管理處                            、                                台灣耐力運動協會",
-"venue": "大鵬灣濱灣碼頭(屏東縣東港鎮大鵬灣環灣道路)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=12845",
-"detail_checked": null,
-"official_url": null
-},
-{
-"cid": "13136",
-"name": "2026 濁水溪紫金馬拉松-高手名間站",
-"start": "2026-12-05",
-"end": "2026-12-06",
-"place": "南投縣",
-"distances": [
-"21K",
-"11K",
-"6K"
-],
-"signup_start": "2026-08-06",
-"deadline": "2026-09-15",
-"status": "原2026/10/24因颱風延至2026/12/05",
-"organizer": "名間鄉公所",
-"venue": "受天宮第二停車場(南投縣名間鄉松嶺街)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13136",
-"detail_checked": null,
-"official_url": null
-},
-{
-"cid": "13152",
-"name": "2026 第二屆核泰皮拉提斯馬拉松",
-"start": "2026-12-05",
-"end": "2026-12-06",
-"place": "臺中市",
-"distances": [
-"51K",
-"42.2K",
-"32.6K",
-"23.8K",
-"21.6K",
-"8.2K",
-"5.4K"
-],
-"signup_start": "2026-06-01",
-"deadline": "2026-11-07",
-"status": "已截止報名",
-"organizer": "核立子身心技法創研社",
-"venue": "清水頂湳玉聖寺(臺中市清水區頂湳里頂湳路73號)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13152",
-"detail_checked": null,
-"official_url": null
-},
-{
-"cid": "12734",
-"name": "2026八百壯士系列--制霸浸水營超馬賽",
-"start": "2026-12-05",
-"end": "2026-12-06",
-"place": "屏東縣",
-"distances": [
-"115.1K",
-"62K",
-"53.1K"
-],
-"signup_start": "2025-10-01",
-"deadline": "2026-11-05",
-"status": "已截止報名",
-"organizer": "TUR",
-"venue": "枋寮火車站",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=12734",
-"detail_checked": null,
-"official_url": null
-},
-{
-"cid": "12893",
-"name": "2026第五屆台大土木盃~校園之美路跑",
-"start": "2026-12-05",
-"end": "2026-12-06",
-"place": "臺北市",
-"distances": [
-"21.2K",
-"10.6K",
-"5.3K"
-],
-"signup_start": "2026-04-25",
-"deadline": "2026-09-30",
-"status": "已截止報名",
-"organizer": "臺大土木校友聯誼會                            、                                台大土木文教基金會                            、                                臺大土木系",
-"venue": "臺大田徑場(臺北市⼤安區羅斯福路四段⼀號)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=12893",
-"detail_checked": null,
-"official_url": null
-},
-{
 "cid": "12846",
 "name": "2026 LAVA大鵬灣鐵人賽",
 "start": "2026-12-06",
@@ -2845,7 +2737,7 @@
 "venue": "雲林縣台西鄉公所旁共融公園(雲林縣臺西鄉五港村中央路276號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13218",
-"detail_checked": "2026-12-09",
+"detail_checked": "2026-12-12",
 "official_url": null
 },
 {
@@ -2867,7 +2759,7 @@
 "venue": "浮洲橋下堤外自行車道(新北市板橋區環河路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13293",
-"detail_checked": "2026-12-09",
+"detail_checked": "2026-12-12",
 "official_url": null
 },
 {
@@ -2889,7 +2781,7 @@
 "venue": "大灣遊憩區(屏東縣恆春鎮墾丁里)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13233",
-"detail_checked": "2026-12-09",
+"detail_checked": "2026-12-12",
 "official_url": null
 },
 {
@@ -2911,7 +2803,7 @@
 "venue": "石門水庫南苑停車場(桃園市大溪區環湖路1-10號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13122",
-"detail_checked": "2026-12-09",
+"detail_checked": "2026-12-12",
 "official_url": null
 },
 {
@@ -2930,7 +2822,7 @@
 "venue": "臺中市政府前廣場(台中市西屯區臺灣大道三段99號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13065",
-"detail_checked": "2026-12-09",
+"detail_checked": "2026-12-12",
 "official_url": null
 }
 ]
