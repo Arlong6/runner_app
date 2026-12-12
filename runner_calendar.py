@@ -274,8 +274,8 @@ def select_detail_targets(
             deadline = date.fromisoformat(c["deadline"])
         is_open = r.start >= today and (deadline is None or deadline >= today)
         if checked is None:
-            # 從未檢查過:無起點者一律抓;已有起點但已截止/已過期者沿用快取
-            if has_venue and not is_open:
+            # 從未成功抓過詳情:快取的報名日只來自列表頁、可能過時,比賽還沒到就抓;已辦完且有起點者沿用快取
+            if has_venue and r.start < today:
                 continue
         elif not is_open or (today - checked).days < refresh_days:
             continue  # 檢查過:已截止不再抓;未截止須超過 refresh_days
@@ -297,7 +297,8 @@ def load_enrich_cache(path: str = "docs/races.json") -> dict:
 def _apply_cache(r: Race, c: dict) -> None:
     if c.get("signup_start"):
         r.signup_start = date.fromisoformat(c["signup_start"])
-    if c.get("deadline"):
+    # 列表頁「MM-DD截止」是本次抓到的新資料，快取只在列表沒有截止日時補上(主辦延長報名時快取會是舊的)
+    if c.get("deadline") and r.signup_deadline is None:
         r.signup_deadline = date.fromisoformat(c["deadline"])
     r.organizer = c.get("organizer") or r.organizer
     r.venue = c.get("venue") or r.venue
