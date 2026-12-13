@@ -62,6 +62,27 @@ final class ImprovementsTests: XCTestCase {
         XCTAssertEqual(d.end, day("2027-03-14"))
     }
 
+    // MARK: - 小工具
+
+    func testWidgetPicksOpenRacesByNearestDeadline() {
+        func r(_ id: String, start: String = "2027-03-01", signup: String?, deadline: String?, status: String = "") -> Race {
+            Race(id: id, name: id, start: day(start), end: day(start), place: "臺北市",
+                 signupStart: signup.map(day), deadline: deadline.map(day), status: status,
+                 url: URL(string: "https://example.com/\(id)")!)
+        }
+        let now = day("2026-12-13")
+        let races = [
+            r("late", signup: "2026-11-01", deadline: "2027-01-20"),
+            r("soon", signup: "2026-11-01", deadline: "2026-12-20"),
+            r("closed", signup: "2026-10-01", deadline: "2026-12-01"),
+            r("notYet", signup: "2027-01-05", deadline: "2027-02-01"),
+            r("noDate", signup: nil, deadline: nil),
+            r("mid", signup: "2026-11-01", deadline: "2027-01-05"),
+            r("full", signup: "2026-11-01", deadline: "2026-12-25", status: "額滿"),
+        ]
+        XCTAssertEqual(ClosingSoon.pick(races, now: now, limit: 3).map(\.id), ["soon", "mid", "late"])
+    }
+
     // MARK: - 鈴鐺
 
     func testBellSymbol() {
