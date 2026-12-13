@@ -38,8 +38,10 @@ USER_AGENT = (
 SIGNUP_REMIND_DAYS = 7
 # 每次最多新抓的詳情頁數(增量快取 + 上限,避免被運動筆記 Cloudflare 擋)
 DETAIL_CAP = 45
-# 未截止賽事每隔幾天重抓一次詳情頁(主辦方可能改報名日)
-REFRESH_DAYS = 3
+# 未截止賽事每隔幾天重抓一次詳情頁(主辦方可能延長或提前截止;報名中約 60 場,一天兩次各 DETAIL_CAP 場抓得完)
+REFRESH_DAYS = 1
+# 沒有報名日的未來賽事變動少,隔久一點重抓,把名額留給報名中的賽事
+UNANNOUNCED_REFRESH_DAYS = 3
 
 
 @dataclass
@@ -277,8 +279,10 @@ def select_detail_targets(
             # 從未成功抓過詳情:快取的報名日只來自列表頁、可能過時,比賽還沒到就抓;已辦完且有起點者沿用快取
             if has_venue and r.start < today:
                 continue
-        elif not is_open or (today - checked).days < refresh_days:
-            continue  # 檢查過:已截止不再抓;未截止須超過 refresh_days
+        elif not is_open or (today - checked).days < (
+            refresh_days if deadline else max(refresh_days, UNANNOUNCED_REFRESH_DAYS)
+        ):
+            continue  # 檢查過:已截止不再抓;有截止日者每 refresh_days 天、沒有者每 3 天
         picked.append((has_venue, checked or date.min, r))
     picked.sort(key=lambda t: (t[0], t[1]))  # sorted 為穩定排序
     return [r for _, _, r in picked[:cap]]

@@ -28,10 +28,27 @@ class SelectTargetsTest(unittest.TestCase):
         got = rc.select_detail_targets([r], {"1": {"cid": "1"}}, TODAY)
         self.assertEqual(got, [r])
 
-    def test_recently_checked_active_is_skipped(self):
+    def test_checked_today_active_is_skipped(self):
+        r = _race("1", venue="v", deadline=TODAY + timedelta(days=5))
+        c = {"1": {"venue": "v", "detail_checked": TODAY.isoformat()}}
+        self.assertEqual(rc.select_detail_targets([r], c, TODAY), [])
+
+    def test_checked_yesterday_active_is_selected(self):
+        # 報名中的賽事每天重抓一次：主辦延長或提前截止時，隔天就會反映。
         r = _race("1", venue="v", deadline=TODAY + timedelta(days=5))
         c = {"1": {"venue": "v", "detail_checked": (TODAY - timedelta(days=1)).isoformat()}}
+        self.assertEqual(rc.select_detail_targets([r], c, TODAY), [r])
+
+    def test_unannounced_checked_yesterday_is_skipped(self):
+        # 沒有報名日的賽事很少變動，維持 3 天一次，省下抓取名額給報名中的賽事。
+        r = _race("1", venue="v")
+        c = {"1": {"venue": "v", "detail_checked": (TODAY - timedelta(days=1)).isoformat()}}
         self.assertEqual(rc.select_detail_targets([r], c, TODAY), [])
+
+    def test_unannounced_checked_3_days_ago_is_selected(self):
+        r = _race("1", venue="v")
+        c = {"1": {"venue": "v", "detail_checked": (TODAY - timedelta(days=3)).isoformat()}}
+        self.assertEqual(rc.select_detail_targets([r], c, TODAY), [r])
 
     def test_stale_active_is_selected(self):
         r = _race("1", venue="v", deadline=TODAY + timedelta(days=5))
