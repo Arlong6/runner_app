@@ -12,11 +12,13 @@ final class RaceDisplayTests: XCTestCase {
     private func race(start: String = "2027-03-14", end: String? = nil,
                       signupStart: String? = nil, deadline: String? = nil,
                       status: String = "", distances: [String] = [],
-                      place: String = "臺北市", venue: String? = nil, organizer: String? = nil) -> Race {
+                      place: String = "臺北市", venue: String? = nil, organizer: String? = nil,
+                      officialURL: String? = nil) -> Race {
         let endDay = end.map(day) ?? TaipeiCalendar.calendar.date(byAdding: .day, value: 1, to: day(start))!
         return Race(id: "t", name: "t", start: day(start), end: endDay, place: place, venue: venue,
                     distances: distances, signupStart: signupStart.map(day), deadline: deadline.map(day),
-                    status: status, organizer: organizer, url: URL(string: "https://running.biji.co/x")!)
+                    status: status, organizer: organizer, url: URL(string: "https://running.biji.co/x")!,
+                    officialURL: officialURL.flatMap { URL(string: $0) })
     }
 
     // MARK: - 報名狀態標籤
@@ -50,7 +52,9 @@ final class RaceDisplayTests: XCTestCase {
     }
 
     func testBadgeUnannouncedAndClosed() {
-        XCTAssertEqual(SignupBadge(race: race(status: "報名時間未定"), now: at("2026-12-10", 8)).text, "報名資訊見官網")
+        // 有官網連結才說「見官網」；沒有就照實說來源沒提供日期。
+        XCTAssertEqual(SignupBadge(race: race(status: "報名時間未定", officialURL: "https://example.org/"), now: at("2026-12-10", 8)).text, "報名資訊見官網")
+        XCTAssertEqual(SignupBadge(race: race(status: "報名時間未定"), now: at("2026-12-10", 8)).text, "未提供報名日期")
         XCTAssertEqual(SignupBadge(race: race(status: "已截止報名"), now: at("2026-12-10", 8)).text, "已截止")
     }
 

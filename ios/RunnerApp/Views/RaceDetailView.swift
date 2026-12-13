@@ -51,14 +51,16 @@ struct RaceDetailView: View {
                 }
                 .padding(.top, 8)
 
-                if tooLate && badge == .unannounced {
-                    note("資料來源沒有報名日期，比賽已近，報名可能已截止，請到官網確認")
+                if tooLate, case .unannounced(let official) = badge {
+                    note("資料來源沒有報名日期，比賽已近，報名可能已截止，請到\(official ? "官網" : "賽事頁")確認")
                 } else if tooLate {
                     note("已無可排的提醒時間，請直接報名")
                 }
                 switch badge {
-                case .unannounced where !tooLate:
-                    note("資料來源還沒寫報名日期，也可能已在官網開放，請先查看。設提醒的話，公布後會通知你")
+                case .unannounced(let official) where !tooLate:
+                    note("資料來源還沒寫報名日期，也可能已經開放報名，請先到\(official ? "官網" : "賽事頁")查看。設提醒的話，公布後會通知你")
+                case .open:
+                    note("可能提前額滿，以報名頁為準")
                 case .closingSoon:
                     note("即將截止，請盡早到報名頁完成報名")
                 case .closed:

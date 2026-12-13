@@ -6,7 +6,8 @@ enum SignupBadge: Equatable {
     case open(daysLeft: Int?)
     /// 報名中，且截止提醒都已過（截止前 1 天 09:00 之後）。
     case closingSoon
-    case unannounced
+    /// 來源沒有報名日。official：有沒有主辦單位官網連結（決定標籤怎麼說）。
+    case unannounced(official: Bool)
     case closed
 
     init(race: Race, now: Date) {
@@ -25,7 +26,7 @@ enum SignupBadge: Equatable {
                 self = .open(daysLeft: days)
             }
         case .unannounced:
-            self = .unannounced
+            self = .unannounced(official: race.officialURL != nil)
         case .closed:
             self = .closed
         }
@@ -37,7 +38,8 @@ enum SignupBadge: Equatable {
         case .open(let days?): return "報名中，剩 \(days) 天"
         case .open(nil): return "報名中"
         case .closingSoon: return "即將截止"
-        case .unannounced: return "報名資訊見官網"
+        case .unannounced(official: true): return "報名資訊見官網"
+        case .unannounced(official: false): return "未提供報名日期"
         case .closed: return "已截止"
         }
     }
