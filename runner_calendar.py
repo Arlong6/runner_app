@@ -442,6 +442,46 @@ def merge_manual_races(
     return merged, sanity_check(merged, prev_count=prev_count), dropped
 
 
+def load_overrides(path: str = "overrides.json") -> dict:
+    """手動校正表:{cid: {欄位: 值}}。底線開頭的鍵是註解。檔案不存在就是空的。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return {}
+    return {k: v for k, v in data.items() if not k.startswith("_") and isinstance(v, dict)}
+
+
+_OVERRIDE_DATE_FIELDS = {"signup_start": "signup_start", "deadline": "signup_deadline"}
+_OVERRIDE_TEXT_FIELDS = {"status": "signup_status", "official_url": "official_url"}
+
+
+def apply_overrides(races: list[Race], overrides: dict) -> int:
+    """運動筆記與主辦單位說法不一時,用人工查證的值蓋過爬蟲結果。
+    只改有寫的欄位;日期寫 null 代表清空。某列日期格式錯就整列略過並印警告。回傳套用場數。"""
+    by_cid = {r.cid: r for r in races}
+    n = 0
+    for cid, fields in overrides.items():
+        r = by_cid.get(cid)
+        if r is None:
+            continue
+        try:
+            dates = {
+                attr: (date.fromisoformat(fields[key]) if fields[key] else None)
+                for key, attr in _OVERRIDE_DATE_FIELDS.items() if key in fields
+            }
+        except (TypeError, ValueError):
+            print(f"⚠️ 手動校正 {cid} 日期格式錯(要 YYYY-MM-DD),略過", file=sys.stderr)
+            continue
+        for attr, value in dates.items():
+            setattr(r, attr, value)
+        for key, attr in _OVERRIDE_TEXT_FIELDS.items():
+            if key in fields:
+                setattr(r, attr, fields[key] or "")
+        n += 1
+    return n
+
+
 def load_course_info(path: str = "course_info.json") -> list[dict]:
     """手動策展的大型賽事賽道資訊(地形/爬升/難度/官方路線),依名稱關鍵字 match。"""
     try:
@@ -656,6 +696,11 @@ def main(argv: list[str]) -> int:
     n_course = attach_course_info(all_races, load_course_info())
     if n_course:
         print(f"套用賽道資訊 {n_course} 場", file=sys.stderr)
+
+    # 最後套用:人工查證的值要蓋過爬蟲與快取
+    n_override = apply_overrides(all_races, load_overrides())
+    if n_override:
+        print(f"套用手動校正 {n_override} 場", file=sys.stderr)
 
     # 給靜態網頁用的全賽事資料(瀏覽→勾選→前端自己生成 .ics)
     if args.batch or args.web:
