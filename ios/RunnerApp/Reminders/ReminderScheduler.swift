@@ -95,7 +95,17 @@ actor ReminderScheduler {
 
         // 授權每次重讀：使用者可能在設定裡關掉。
         let status = await center.authorizationStatus()
-        guard status == .authorized || status == .provisional else { return }
+        guard status == .authorized || status == .provisional else {
+            // 沒授權也要記下哪些場次「未公布」，之後開了通知、日期也公布時才發得出「已公布」。
+            await MainActor.run {
+                let byID = Dictionary(races.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+                let unannounced = store.raceIDs.filter { id in
+                    byID[id].map { signupPhase(of: $0, today: now) == .unannounced } ?? false
+                }
+                store.wasUnannounced.formUnion(unannounced)
+            }
+            return
+        }
 
         let announcedSuffix = ".\(NotificationKind.announced.rawValue)"
         // 剛排下、還沒送出的「已公布」（5 秒內又重排）要補回，否則會被上面的移除吃掉。

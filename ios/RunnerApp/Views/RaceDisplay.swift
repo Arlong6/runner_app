@@ -67,13 +67,26 @@ extension Race {
 struct RaceFilter: Equatable {
     var region: String?
     var distance: DistanceGroup?
+    /// 賽事名稱搜尋字；空白視為沒有搜尋。
+    var query: String = ""
 
-    var isActive: Bool { region != nil || distance != nil }
+    var isActive: Bool { region != nil || distance != nil || !normalizedQuery.isEmpty }
 
     func matches(_ race: Race) -> Bool {
         if let region, race.regionKey != region { return false }
         if let distance, !race.distanceGroups.contains(distance) { return false }
+        let q = normalizedQuery
+        if !q.isEmpty, !Self.normalize(race.name).contains(q) { return false }
         return true
+    }
+
+    private var normalizedQuery: String {
+        Self.normalize(query.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// 不分大小寫，「台」「臺」視為同一字。
+    private static func normalize(_ s: String) -> String {
+        s.lowercased().replacingOccurrences(of: "台", with: "臺")
     }
 
     /// 由北到南，海外最後。

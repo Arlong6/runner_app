@@ -54,6 +54,7 @@ struct RaceListView: View {
                 }
             }
             .navigationTitle("最近的賽事")
+            .searchable(text: $filter.query, prompt: "搜尋賽事名稱")
             .navigationDestination(for: String.self) { RaceDetailView(raceID: $0) }
             .refreshable { await model.onLaunchOrForeground() }
         }

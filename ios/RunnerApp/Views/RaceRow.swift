@@ -28,19 +28,25 @@ struct RaceRow: View {
                 Button {
                     Task { await model.tapReminder(race) }
                 } label: {
-                    Image(systemName: isOn ? "bell.fill" : "bell")
+                    Image(systemName: Self.bellSymbol(isOn: isOn, closed: badge == .closed))
                         .font(.title3)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .tint(isOn ? .accentColor : .secondary)
+                .tint(isOn && badge != .closed ? .accentColor : .secondary)
                 .disabled(badge == .closed && !isOn)
-                .accessibilityLabel(isOn ? "取消提醒" : "設提醒")
+                .accessibilityLabel(isOn ? (badge == .closed ? "從我的提醒移除" : "取消提醒") : "設提醒")
                 .accessibilityIdentifier("bell.\(race.id)")
             }
         }
         .padding(.vertical, 4)
+    }
+
+    /// 已截止的提醒已撤銷：改用劃線鈴鐺，不再用實心暗示「會通知」。
+    static func bellSymbol(isOn: Bool, closed: Bool) -> String {
+        guard isOn else { return "bell" }
+        return closed ? "bell.slash" : "bell.fill"
     }
 
     private var summary: String {

@@ -6,6 +6,7 @@ struct RaceDetailView: View {
     @EnvironmentObject private var store: RaceStore
     @EnvironmentObject private var reminders: ReminderStore
     @Environment(\.openURL) private var openURL
+    @State private var calendarDraft: CalendarDraft?
 
     var body: some View {
         if let race = store.races.first(where: { $0.id == raceID }) {
@@ -69,15 +70,30 @@ struct RaceDetailView: View {
                     EmptyView()
                 }
 
-                Text("資料來源：\(race.sourceLabel)")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 12)
+                if race.end > model.currentDate {
+                    Button {
+                        calendarDraft = CalendarDraft(race: race)
+                    } label: {
+                        Label("比賽日加入行事曆", systemImage: "calendar.badge.plus")
+                    }
+                    .font(.subheadline)
+                    .padding(.top, 4)
+                }
+
+                HStack {
+                    Text("資料來源：\(race.sourceLabel)")
+                    Spacer()
+                    Button("回報資料錯誤") { openURL(ReportLink.mailto(for: race)) }
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.top, 12)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
         .navigationTitle("賽事詳情")
+        .sheet(item: $calendarDraft) { CalendarEditSheet(draft: $0).ignoresSafeArea() }
         .navigationBarTitleDisplayMode(.inline)
     }
 
