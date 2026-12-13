@@ -121,6 +121,20 @@ final class ReminderSchedulerTests: XCTestCase {
         XCTAssertEqual(center.otherIDs, ["other.app.1"])
     }
 
+    func testUnannouncedRecordedWhileDeniedThenAnnouncedAfterEnabling() async {
+        // 沒開通知時設了「未公布」的賽事；之後日期公布、使用者也開了通知 → 要收到「已公布」。
+        store.add("c1")
+        center.status = .denied
+        let now = at("2026-12-10", 12)
+        await scheduler.reschedule(races: [race("c1")], now: now)
+        XCTAssertTrue(center.pending.isEmpty)
+        XCTAssertEqual(store.wasUnannounced, ["c1"])
+
+        center.status = .authorized
+        await scheduler.reschedule(races: [race("c1", signup: "2026-12-20")], now: now)
+        XCTAssertNotNil(center.pending["runner.c1.announced"])
+    }
+
     func testAnnouncementSentOnce() async {
         store.add("c1")
         let now = at("2026-12-10", 12)
