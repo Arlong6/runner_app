@@ -1,0 +1,36 @@
+name: 每日資料檢查
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 台灣 09:00(04:00 更新後)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0     # 要拿約 24 小時前的 docs/races.json 比場次數
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: 單元測試
+        run: python3 -m unittest discover -s tests
+
+      - name: 檢查線上 races.json
+        run: python3 daily_check.py --report report.txt
+
+      - name: 有問題時通知 Telegram(正常不推)
+        if: failure()
+        run: |
+          [ -f report.txt ] || echo "每日資料檢查失敗(沒有產生報告,可能是單元測試失敗)" > report.txt
+          printf '\n%s\n' "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> report.txt
+          curl -s -o /dev/null -w '%{http_code}\n' -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
+            -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
+            --data-urlencode text@report.txt
