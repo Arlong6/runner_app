@@ -207,6 +207,26 @@ final class ReminderSchedulerTests: XCTestCase {
         XCTAssertEqual(center.ourIDs.count, 3)
     }
 
+    /// 1.0.2：報名截止後，比賽前一天的提醒照樣排。
+    func testRaceEveScheduledEvenAfterSignupClosed() async {
+        store.add("c1")
+        let closed = Race(id: "c1", name: "賽事c1", start: day("2027-01-05"), end: day("2027-01-06"),
+                          place: "臺北市", signupStart: day("2026-10-01"), deadline: day("2026-11-01"),
+                          url: URL(string: "https://example.com")!)
+        await scheduler.reschedule(races: [closed], now: at("2026-12-18", 12))
+        XCTAssertEqual(center.ourIDs, ["runner.c1.raceEve"])
+        XCTAssertEqual(center.pending["runner.c1.raceEve"]?.fireDate, at("2027-01-04", 9))
+    }
+
+    /// 1.0.2：使用者改了提醒時間，重排時全部改用新的時間。
+    func testRescheduleUsesStoreHour() async {
+        store.add("c1")
+        store.hour = 20
+        await scheduler.reschedule(races: [race("c1", signup: "2026-12-20")], now: at("2026-12-10", 12))
+        XCTAssertEqual(center.pending.values.map(\.fireDate).sorted(),
+                       [at("2026-12-17", 20), at("2026-12-19", 20), at("2026-12-20", 20)])
+    }
+
     func testOverlappingReschedulesNeverMix() async {
         store.add("c1")
         let now = at("2026-12-10", 12)
