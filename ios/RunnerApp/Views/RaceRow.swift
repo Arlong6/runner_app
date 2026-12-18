@@ -11,6 +11,7 @@ struct RaceRow: View {
         let canSet = ReminderPlanner.canSetReminder(for: race, now: model.currentDate, hour: reminders.hour)
         let finished = race.end <= TaipeiCalendar.calendar.startOfDay(for: model.currentDate)
         HStack(alignment: .top, spacing: 12) {
+            DateTileView(tile: RaceFormat.dateTile(race), dimmed: badge == .closed)
             VStack(alignment: .leading, spacing: 6) {
                 SignupBadgeView(badge: badge)
                 Text(race.name)
@@ -76,7 +77,7 @@ struct SignupBadgeView: View {
         switch badge {
         case .opens: return .blue
         case .open: return .green
-        case .closingSoon: return .orange
+        case .closingSoon: return .red
         case .unannounced, .closed: return .secondary
         }
     }

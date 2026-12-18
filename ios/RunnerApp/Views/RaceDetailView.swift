@@ -26,10 +26,15 @@ struct RaceDetailView: View {
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                SignupBadgeView(badge: badge)
-                Text(race.name)
-                    .font(.title2.bold())
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: 14) {
+                    DateTileView(tile: RaceFormat.dateTile(race), size: 72, dimmed: badge == .closed)
+                    VStack(alignment: .leading, spacing: 8) {
+                        SignupBadgeView(badge: badge)
+                        Text(race.name)
+                            .font(.title2.bold())
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
 
                 VStack(alignment: .leading, spacing: 10) {
                     fact("calendar", RaceFormat.dateLine(race))
@@ -144,7 +149,7 @@ struct RaceDetailView: View {
             .frame(maxWidth: .infinity)
         Group {
             if prominent {
-                Button { openURL(target) } label: { label }.buttonStyle(.borderedProminent).tint(.orange)
+                Button { openURL(target) } label: { label }.buttonStyle(.borderedProminent).tint(.red)
             } else {
                 Button { openURL(target) } label: { label }.buttonStyle(.bordered)
             }

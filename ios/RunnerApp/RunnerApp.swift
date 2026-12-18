@@ -3,11 +3,13 @@ import SwiftUI
 @main
 struct RunnerApp: App {
     @StateObject private var model = RunnerApp.makeModel()
+    @StateObject private var welcome = WelcomeState()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environmentObject(welcome)
                 .environmentObject(model)
                 .environmentObject(model.raceStore)
                 .environmentObject(model.reminderStore)
@@ -35,8 +37,10 @@ enum AppTab: Hashable {
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var welcome: WelcomeState
     @Environment(\.openURL) private var openURL
     @State private var tab: AppTab = .races
+    @State private var showWelcome = false
 
     var body: some View {
         TabView(selection: $tab) {
@@ -47,6 +51,13 @@ struct RootView: View {
                 .tabItem { Label("我的提醒", systemImage: "bell") }
                 .tag(AppTab.reminders)
         }
+        .fullScreenCover(isPresented: $showWelcome) {
+            WelcomeView {
+                welcome.markSeen()
+                showWelcome = false
+            }
+        }
+        .onAppear { showWelcome = Self.welcomeWanted(welcome) }
         .sheet(item: $model.primerRace) { _ in
             PermissionPrimerView {
                 Task { await model.confirmPrimer() }
@@ -69,6 +80,14 @@ struct RootView: View {
         #if DEBUG
         .task { await applyFixture() }
         #endif
+    }
+
+    /// 正式版看 WelcomeState；UI 測試與截圖（有 fixture）只在加 -uiWelcome 時顯示。
+    private static func welcomeWanted(_ welcome: WelcomeState) -> Bool {
+        #if DEBUG
+        if UIFixture.current != nil { return ProcessInfo.processInfo.arguments.contains("-uiWelcome") }
+        #endif
+        return welcome.shouldShow
     }
 
     #if DEBUG

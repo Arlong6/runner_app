@@ -111,8 +111,24 @@ struct RaceFilter: Equatable {
     }
 }
 
+/// 列表左側的日期方塊：月、日，下方是星期（多日賽事改顯示天數）。
+struct DateTile: Equatable {
+    let month: String
+    let day: String
+    let weekday: String
+}
+
 enum RaceFormat {
     private static let weekdays = ["日", "一", "二", "三", "四", "五", "六"]
+
+    static func dateTile(_ race: Race) -> DateTile {
+        let cal = TaipeiCalendar.calendar
+        let c = cal.dateComponents([.month, .day, .weekday], from: race.start)
+        // 資料的 end 是比賽最後一天的隔天（不含）。
+        let days = cal.dateComponents([.day], from: race.start, to: race.end).day ?? 1
+        let below = days > 1 ? "\(days) 天" : "週\(weekdays[c.weekday! - 1])"
+        return DateTile(month: "\(c.month!)月", day: "\(c.day!)", weekday: below)
+    }
 
     static func monthDay(_ date: Date) -> String {
         let c = TaipeiCalendar.calendar.dateComponents([.month, .day], from: date)
