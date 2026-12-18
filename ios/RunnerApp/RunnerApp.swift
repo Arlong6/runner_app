@@ -9,6 +9,7 @@ struct RunnerApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .tint(Color.brand)
                 .environmentObject(welcome)
                 .environmentObject(model)
                 .environmentObject(model.raceStore)

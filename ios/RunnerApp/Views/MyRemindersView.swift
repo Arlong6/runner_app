@@ -102,6 +102,8 @@ struct MyRemindersView: View {
             let badge = SignupBadge(race: race, now: model.currentDate)
             let finished = race.end <= TaipeiCalendar.calendar.startOfDay(for: model.currentDate)
             NavigationLink(value: race.id) {
+              HStack(alignment: .top, spacing: 12) {
+                DateTileView(tile: RaceFormat.dateTile(race), dimmed: finished || badge == .closed)
                 VStack(alignment: .leading, spacing: 6) {
                     if finished {
                         Text("已比完")
@@ -114,11 +116,12 @@ struct MyRemindersView: View {
                         .font(.headline)
                         .foregroundStyle(finished ? Color.secondary : Color.primary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("\(RaceFormat.dateLine(race))  \(race.place)")
+                    Text(race.place)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-                .padding(.vertical, 4)
+              }
+              .padding(.vertical, 4)
             }
         } else {
             VStack(alignment: .leading, spacing: 6) {

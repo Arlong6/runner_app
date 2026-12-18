@@ -46,9 +46,9 @@ struct FilterBar: View {
             }
         }
         .font(.subheadline.weight(active ? .semibold : .regular))
-        .foregroundStyle(active ? Color.accentColor : Color.primary)
+        .foregroundStyle(active ? Color.brand : Color.primary)
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background(active ? Color.accentColor.opacity(0.15) : Color(.secondarySystemFill), in: Capsule())
+        .background(active ? Color.brand.opacity(0.15) : Color(.secondarySystemFill), in: Capsule())
     }
 }

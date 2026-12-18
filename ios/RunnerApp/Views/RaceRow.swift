@@ -37,7 +37,7 @@ struct RaceRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .tint(isOn && !finished ? .accentColor : .secondary)
+                .tint(isOn && !finished ? Color.brand : .secondary)
                 .accessibilityLabel(isOn ? (finished ? "從我的提醒移除" : "取消提醒") : "設提醒")
                 .accessibilityIdentifier("bell.\(race.id)")
             }
@@ -55,7 +55,8 @@ struct RaceRow: View {
     }
 
     private var summary: String {
-        [RaceFormat.monthDay(race.start), race.place, RaceFormat.distances(race, separator: " ")]
+        // 日期已在左側日期方塊，這裡只放地點與距離。
+        [race.place, RaceFormat.distances(race, separator: " ")]
             .filter { !$0.isEmpty }
             .joined(separator: "  ")
     }

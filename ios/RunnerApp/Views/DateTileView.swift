@@ -13,7 +13,7 @@ struct DateTileView: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, size * 0.04)
-                .background(dimmed ? Color.secondary : Color.accentColor)
+                .background(dimmed ? Color.secondary : Color.brand)
             Text(tile.day)
                 .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
                 .foregroundStyle(dimmed ? Color.secondary : Color.primary)
@@ -33,4 +33,9 @@ struct DateTileView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(tile.month)\(tile.day)日，\(tile.weekday)")
     }
+}
+
+extension Color {
+    /// 品牌橘（與 App 圖示同色系），定義在 Assets 的 AccentColor。
+    static let brand = Color("AccentColor")
 }

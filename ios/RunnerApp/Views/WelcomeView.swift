@@ -54,8 +54,9 @@ struct WelcomeView: View {
                 .disabled(page == pages.count - 1)
                 .padding(.bottom, 8)
         }
+        .tint(Color.brand)
         .background(
-            LinearGradient(colors: [Color.accentColor.opacity(0.18), Color(.systemBackground)],
+            LinearGradient(colors: [Color.brand.opacity(0.18), Color(.systemBackground)],
                            startPoint: .top, endPoint: .center)
                 .ignoresSafeArea()
         )
@@ -66,7 +67,7 @@ struct WelcomeView: View {
             Spacer()
             Image(systemName: p.symbol)
                 .font(.system(size: 88))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.brand)
                 .symbolRenderingMode(.hierarchical)
                 .padding(.bottom, 8)
             Text(p.title)
