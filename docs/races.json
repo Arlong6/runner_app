@@ -1,89 +1,5 @@
 [
 {
-"cid": "13063",
-"name": "2026 tigerrun",
-"start": "2026-12-12",
-"end": "2026-12-13",
-"place": "臺北市",
-"distances": [
-"10K",
-"3.5K"
-],
-"signup_start": "2026-05-27",
-"deadline": "2026-08-03",
-"status": "已截止報名",
-"organizer": "台灣虎航股份有限公司",
-"venue": "臺北市大佳河濱公園行動巨蛋廣場(臺北市中山區新庄里濱江街5號)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13063",
-"detail_checked": "2026-12-12",
-"official_url": null
-},
-{
-"cid": "13044",
-"name": "2026台糖公益路跑",
-"start": "2026-12-12",
-"end": "2026-12-13",
-"place": "臺南市",
-"distances": [
-"21K",
-"11K",
-"3K"
-],
-"signup_start": "2026-06-17",
-"deadline": "2026-08-27",
-"status": "原2026/10/24因颱風延期至2026/12/12",
-"organizer": "台灣糖業股份有限公司",
-"venue": "台糖柳營尖山埤渡假村(台南市柳營區旭山里60號)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13044",
-"detail_checked": "2026-12-12",
-"official_url": null
-},
-{
-"cid": "13077",
-"name": "2026礁溪溫泉馬拉松",
-"start": "2026-12-12",
-"end": "2026-12-13",
-"place": "宜蘭縣",
-"distances": [
-"42.195K",
-"21K",
-"10K",
-"3K"
-],
-"signup_start": "2026-06-02",
-"deadline": "2026-08-31",
-"status": "已截止報名",
-"organizer": "宜蘭縣礁溪鄉公所                            、                                宜蘭縣礁溪鄉民代表會",
-"venue": "宜蘭縣礁溪國小(宜蘭縣礁溪鄉礁溪路四段135號)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13077",
-"detail_checked": "2026-12-12",
-"official_url": null
-},
-{
-"cid": "13175",
-"name": "2026義竹修緣禪寺-第三屆濟公盃路跑賽",
-"start": "2026-12-12",
-"end": "2026-12-13",
-"place": "嘉義縣",
-"distances": [
-"11K",
-"5K",
-"3.5K"
-],
-"signup_start": "2026-09-11",
-"deadline": "2026-11-15",
-"status": "已截止報名",
-"organizer": "嘉義縣義竹修緣禪寺",
-"venue": "義竹修緣禪寺(嘉義縣義竹鄉六桂村245之10號)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13175",
-"detail_checked": "2026-12-12",
-"official_url": null
-},
-{
 "cid": "13124",
 "name": "2026 濁水溪紫金馬拉松-花城竹山站",
 "start": "2026-12-13",
@@ -1952,7 +1868,7 @@
 "venue": "匠愛家園(高雄市岡山區大莊路350號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13024",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -1974,7 +1890,7 @@
 "venue": "永安海螺文化體驗園區(桃園市新屋區永安里新港路85號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13229",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -1996,7 +1912,7 @@
 "venue": "神岡國小(臺中市神岡區神岡里神圳路1號 )",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13107",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2018,7 +1934,7 @@
 "venue": "竹崎公園風雨球場停車場(嘉義縣竹崎鄉竹崎村中山路5號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13212",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2040,7 +1956,7 @@
 "venue": "順安國小中山分校(宜蘭縣冬山鄉中山村舊寮路55號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13158",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2081,7 +1997,7 @@
 "venue": "BC台灣柏釧企業股份有限公司(彰化縣彰化市彰南路六段131號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13184",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2103,7 +2019,7 @@
 "venue": "宜蘭縣宜蘭運動公園（宜蘭縣宜蘭市中山路一段755號）",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13214",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2123,7 +2039,7 @@
 "venue": "西螺大橋廣場(雲林縣西螺鎮大橋路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13002",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2146,7 +2062,7 @@
 "venue": "國立陽明交通⼤學陽明校區（⼭上網球場）(臺北市北投區東華里立農街二段155號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13287",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2186,7 +2102,7 @@
 "venue": "總統府(台北市中正區凱達格蘭大道)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13255",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2207,7 +2123,7 @@
 "venue": "高雄市前鎮區時代大道",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13295",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2229,7 +2145,7 @@
 "venue": "正王府雷安宮(臺南市七股區十份里53之2號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13213",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2250,7 +2166,7 @@
 "venue": "新北市板橋區浮洲橋下廣場(新北市板橋區環河道路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13298",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2271,7 +2187,7 @@
 "venue": "大佳河濱公園8號水門圓形廣場(臺北市中山區濱江街5號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13192",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2313,7 +2229,7 @@
 "venue": "高雄港灣文化廊帶（駁二x高流）(高雄市苓雅區苓洲里)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13137",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2332,7 +2248,7 @@
 "venue": "福容大飯店福隆（彩虹橋前廣場）(新北市貢寮區福隆里福隆街41號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13225",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2355,7 +2271,7 @@
 "venue": "和平運動公園(臺中市和平區東關路一段松鶴二巷)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13188",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2395,7 +2311,7 @@
 "venue": "中央球場(台中市西屯區凱旋路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13301",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2416,7 +2332,7 @@
 "venue": "愛情森林公園(新竹縣橫山鄉力行村中山街一段17號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13282",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2458,7 +2374,7 @@
 "venue": "華宿濱海館(彰化縣鹿港鎮吉安一街2號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13296",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2480,7 +2396,7 @@
 "venue": "大佳河濱公園(臺北市中山區新庄里濱江街5號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13228",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2502,7 +2418,7 @@
 "venue": "中興會堂(南投縣南投市光榮里光榮北路1號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13208",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
@@ -2524,7 +2440,7 @@
 "venue": "將軍漁港(台南市將軍區平沙里156.157號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13278",
-"detail_checked": "2026-12-17",
+"detail_checked": "2026-12-18",
 "official_url": null
 },
 {
