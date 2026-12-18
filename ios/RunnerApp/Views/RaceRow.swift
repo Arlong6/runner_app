@@ -8,7 +8,8 @@ struct RaceRow: View {
     var body: some View {
         let badge = SignupBadge(race: race, now: model.currentDate)
         let isOn = reminders.contains(race.id)
-        let tooLate = !isOn && badge != .closed && !ReminderPlanner.canSetReminder(for: race, now: model.currentDate)
+        let canSet = ReminderPlanner.canSetReminder(for: race, now: model.currentDate, hour: reminders.hour)
+        let finished = race.end <= TaipeiCalendar.calendar.startOfDay(for: model.currentDate)
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 SignupBadgeView(badge: badge)
@@ -21,29 +22,32 @@ struct RaceRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            if tooLate {
-                // 已排不出提醒：不放可點的鈴鐺，詳情頁會說明。
+            if !Self.showsBell(isOn: isOn, canSet: canSet) {
+                // 排不出提醒（含已截止）：不放鈴鐺，詳情頁會說明。
                 Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
             } else {
                 Button {
                     Task { await model.tapReminder(race) }
                 } label: {
-                    Image(systemName: Self.bellSymbol(isOn: isOn, closed: badge == .closed))
+                    // 報名截止後仍有比賽前一天的提醒，比完才改成劃線鈴鐺。
+                    Image(systemName: Self.bellSymbol(isOn: isOn, closed: finished))
                         .font(.title3)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .tint(isOn && badge != .closed ? .accentColor : .secondary)
-                .disabled(badge == .closed && !isOn)
-                .accessibilityLabel(isOn ? (badge == .closed ? "從我的提醒移除" : "取消提醒") : "設提醒")
+                .tint(isOn && !finished ? .accentColor : .secondary)
+                .accessibilityLabel(isOn ? (finished ? "從我的提醒移除" : "取消提醒") : "設提醒")
                 .accessibilityIdentifier("bell.\(race.id)")
             }
         }
         .padding(.vertical, 4)
     }
 
-    /// 已截止的提醒已撤銷：改用劃線鈴鐺，不再用實心暗示「會通知」。
+    /// 有設提醒，或現在設得出提醒，才顯示鈴鐺；已截止、來不及的一律不顯示。
+    static func showsBell(isOn: Bool, canSet: Bool) -> Bool { isOn || canSet }
+
+    /// 已沒有提醒可發（比完了）：改用劃線鈴鐺，不再用實心暗示「會通知」。
     static func bellSymbol(isOn: Bool, closed: Bool) -> String {
         guard isOn else { return "bell" }
         return closed ? "bell.slash" : "bell.fill"

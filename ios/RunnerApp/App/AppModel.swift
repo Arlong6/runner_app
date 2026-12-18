@@ -66,8 +66,16 @@ final class AppModel: ObservableObject {
     func onLaunchOrForeground() async {
         scheduleNextRefresh()
         await raceStore.refresh()
+        reminderStore.rememberNames(from: raceStore.races)
         await scheduler.reschedule(races: raceStore.races, now: now())
         await refreshAuthorization()
+    }
+
+    /// 「我的提醒」改提醒時間：存起來並全部重排。
+    func setReminderHour(_ hour: Int) async {
+        guard hour != reminderStore.hour else { return }
+        reminderStore.hour = hour
+        await scheduler.reschedule(races: raceStore.races, now: now())
     }
 
     func refreshAuthorization() async {
@@ -79,7 +87,8 @@ final class AppModel: ObservableObject {
     func tapReminder(_ race: Race) async {
         if !reminderStore.contains(race.id) {
             await refreshAuthorization()
-            if authorization == .notDetermined, ReminderPlanner.canSetReminder(for: race, now: now()) {
+            if authorization == .notDetermined,
+               ReminderPlanner.canSetReminder(for: race, now: now(), hour: reminderStore.hour) {
                 primerRace = race
                 return
             }
@@ -118,8 +127,8 @@ final class AppModel: ObservableObject {
         }
         if signupPhase(of: race, today: now()) == .closed { return .closed }
         // 排不出任何提醒就不收，也不問權限（否則會顯示「已設提醒」卻永遠不響）。
-        guard ReminderPlanner.canSetReminder(for: race, now: now()) else { return .tooLate }
-        guard reminderStore.add(race.id) else { return .full }
+        guard ReminderPlanner.canSetReminder(for: race, now: now(), hour: reminderStore.hour) else { return .tooLate }
+        guard reminderStore.add(race.id, name: race.name) else { return .full }
         // 授權要先問完再重排：scheduler 在未授權時不會排任何通知。已決定過時系統會直接回覆、不再彈窗。
         await requestAuthorization()
         await scheduler.reschedule(races: raceStore.races, now: now())
@@ -130,6 +139,7 @@ final class AppModel: ObservableObject {
         // 先排下一次，任務中途被系統中止也不會斷掉。
         scheduleNextRefresh()
         await raceStore.refresh()
+        reminderStore.rememberNames(from: raceStore.races)
         await scheduler.reschedule(races: raceStore.races, now: now())
     }
 

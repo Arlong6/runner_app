@@ -69,8 +69,17 @@ struct RaceFilter: Equatable {
     var distance: DistanceGroup?
     /// 賽事名稱搜尋字；空白視為沒有搜尋。
     var query: String = ""
+    /// 預設隱藏已截止的賽事：打開 App 先看到報得了名的。
+    var hideClosed = true
 
-    var isActive: Bool { region != nil || distance != nil || !normalizedQuery.isEmpty }
+    /// 使用者自己設的篩選（預設的隱藏已截止不算）。
+    var isActive: Bool { region != nil || distance != nil || !normalizedQuery.isEmpty || !hideClosed }
+
+    /// 含「隱藏已截止」的完整判斷，列表用這個。
+    func matches(_ race: Race, now: Date) -> Bool {
+        if hideClosed, signupPhase(of: race, today: now) == .closed { return false }
+        return matches(race)
+    }
 
     func matches(_ race: Race) -> Bool {
         if let region, race.regionKey != region { return false }

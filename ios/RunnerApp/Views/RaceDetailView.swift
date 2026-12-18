@@ -21,7 +21,8 @@ struct RaceDetailView: View {
         let badge = SignupBadge(race: race, now: model.currentDate)
         let isOn = reminders.contains(race.id)
         let urgent = badge == .closingSoon
-        let tooLate = !isOn && badge != .closed && !ReminderPlanner.canSetReminder(for: race, now: model.currentDate)
+        let tooLate = !isOn && badge != .closed
+            && !ReminderPlanner.canSetReminder(for: race, now: model.currentDate, hour: reminders.hour)
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -65,7 +66,7 @@ struct RaceDetailView: View {
                 case .closingSoon:
                     note("即將截止，請盡早到報名頁完成報名")
                 case .closed:
-                    note(isOn ? "報名已截止，這場的提醒已撤銷" : "報名已截止，無法設提醒")
+                    note(isOn ? "報名已截止。比賽前一天仍會提醒你；沒報到名的話可取消" : "報名已截止，無法設提醒")
                 default:
                     EmptyView()
                 }

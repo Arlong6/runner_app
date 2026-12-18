@@ -111,8 +111,8 @@ actor ReminderScheduler {
         // 剛排下、還沒送出的「已公布」（5 秒內又重排）要補回，否則會被上面的移除吃掉。
         let stillPendingAnnouncement = Set(pendingOurs.filter { $0.hasSuffix(announcedSuffix) })
 
-        let (ids, wasUnannounced, announcedSent) = await MainActor.run {
-            (store.raceIDs, store.wasUnannounced, store.announcedSent)
+        let (ids, wasUnannounced, announcedSent, hour) = await MainActor.run {
+            (store.raceIDs, store.wasUnannounced, store.announcedSent, store.hour)
         }
         let byID = Dictionary(races.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
@@ -130,7 +130,9 @@ actor ReminderScheduler {
             if becameAnnounced || stillPendingAnnouncement.contains(announcement.id) {
                 planned.append(announcement)
             }
-            planned += ReminderPlanner.plan(for: race, now: now, announcedAlreadySent: announcedSent.contains(id))
+            planned += ReminderPlanner.plan(for: race, now: now, announcedAlreadySent: announcedSent.contains(id),
+                                            hour: hour)
+            if let eve = ReminderPlanner.raceEve(for: race, now: now, hour: hour) { planned.append(eve) }
         }
 
         // 超過上限時保留最早觸發的（「已公布」是 now + 5 秒，一定留下）。
