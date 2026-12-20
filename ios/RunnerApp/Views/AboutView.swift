@@ -10,7 +10,7 @@ struct AboutView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section("提醒") {
-                Text("提醒只存在這支手機上，不會上傳。通知時間為台灣時間早上 9:00。")
+                Text("提醒只存在這支手機上，不會上傳。通知時間預設為台灣時間早上 9:00，可在「我的提醒」更改。")
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section("聯絡") {

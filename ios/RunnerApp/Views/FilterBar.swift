@@ -23,6 +23,13 @@ struct FilterBar: View {
             } label: {
                 chip(filter.distance?.label ?? "距離", active: filter.distance != nil)
             }
+            Button {
+                filter.hideClosed.toggle()
+            } label: {
+                chip("含已截止", active: !filter.hideClosed, showsChevron: false)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(filter.hideClosed ? "顯示已截止的賽事" : "隱藏已截止的賽事")
             if filter.isActive {
                 Button("清除") { filter = RaceFilter() }
                     .font(.subheadline)
@@ -31,15 +38,17 @@ struct FilterBar: View {
         }
     }
 
-    private func chip(_ title: String, active: Bool) -> some View {
+    private func chip(_ title: String, active: Bool, showsChevron: Bool = true) -> some View {
         HStack(spacing: 4) {
             Text(title)
-            Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+            if showsChevron {
+                Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+            }
         }
         .font(.subheadline.weight(active ? .semibold : .regular))
-        .foregroundStyle(active ? Color.accentColor : Color.primary)
+        .foregroundStyle(active ? Color.brand : Color.primary)
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background(active ? Color.accentColor.opacity(0.15) : Color(.secondarySystemFill), in: Capsule())
+        .background(active ? Color.brand.opacity(0.15) : Color(.secondarySystemFill), in: Capsule())
     }
 }

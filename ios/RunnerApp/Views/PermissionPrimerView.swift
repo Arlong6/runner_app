@@ -15,7 +15,7 @@ struct PermissionPrimerView: View {
             Text("開報、截止前提醒你")
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
-            Text("設了提醒的賽事，會在開放報名前 3 天、前 1 天與當天，以及截止前 3 天、前 1 天的早上 9:00 通知你。\n\n接下來系統會詢問是否允許通知。")
+            Text("設了提醒的賽事，會在開放報名前 3 天、前 1 天與當天，截止前 3 天、前 1 天，以及比賽前一天通知你（預設早上 9:00，可在「我的提醒」更改）。\n\n接下來系統會詢問是否允許通知。")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

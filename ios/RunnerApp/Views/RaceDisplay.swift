@@ -6,7 +6,8 @@ enum SignupBadge: Equatable {
     case open(daysLeft: Int?)
     /// 報名中，且截止提醒都已過（截止前 1 天 09:00 之後）。
     case closingSoon
-    case unannounced
+    /// 來源沒有報名日。official：有沒有主辦單位官網連結（決定標籤怎麼說）。
+    case unannounced(official: Bool)
     case closed
 
     init(race: Race, now: Date) {
@@ -25,7 +26,7 @@ enum SignupBadge: Equatable {
                 self = .open(daysLeft: days)
             }
         case .unannounced:
-            self = .unannounced
+            self = .unannounced(official: race.officialURL != nil)
         case .closed:
             self = .closed
         }
@@ -37,7 +38,8 @@ enum SignupBadge: Equatable {
         case .open(let days?): return "報名中，剩 \(days) 天"
         case .open(nil): return "報名中"
         case .closingSoon: return "即將截止"
-        case .unannounced: return "報名日未公布"
+        case .unannounced(official: true): return "報名資訊見官網"
+        case .unannounced(official: false): return "未提供報名日期"
         case .closed: return "已截止"
         }
     }
@@ -65,13 +67,35 @@ extension Race {
 struct RaceFilter: Equatable {
     var region: String?
     var distance: DistanceGroup?
+    /// 賽事名稱搜尋字；空白視為沒有搜尋。
+    var query: String = ""
+    /// 預設隱藏已截止的賽事：打開 App 先看到報得了名的。
+    var hideClosed = true
 
-    var isActive: Bool { region != nil || distance != nil }
+    /// 使用者自己設的篩選（預設的隱藏已截止不算）。
+    var isActive: Bool { region != nil || distance != nil || !normalizedQuery.isEmpty || !hideClosed }
+
+    /// 含「隱藏已截止」的完整判斷，列表用這個。
+    func matches(_ race: Race, now: Date) -> Bool {
+        if hideClosed, signupPhase(of: race, today: now) == .closed { return false }
+        return matches(race)
+    }
 
     func matches(_ race: Race) -> Bool {
         if let region, race.regionKey != region { return false }
         if let distance, !race.distanceGroups.contains(distance) { return false }
+        let q = normalizedQuery
+        if !q.isEmpty, !Self.normalize(race.name).contains(q) { return false }
         return true
+    }
+
+    private var normalizedQuery: String {
+        Self.normalize(query.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// 不分大小寫，「台」「臺」視為同一字。
+    private static func normalize(_ s: String) -> String {
+        s.lowercased().replacingOccurrences(of: "台", with: "臺")
     }
 
     /// 由北到南，海外最後。
@@ -87,8 +111,24 @@ struct RaceFilter: Equatable {
     }
 }
 
+/// 列表左側的日期方塊：月、日，下方是星期（多日賽事改顯示天數）。
+struct DateTile: Equatable {
+    let month: String
+    let day: String
+    let weekday: String
+}
+
 enum RaceFormat {
     private static let weekdays = ["日", "一", "二", "三", "四", "五", "六"]
+
+    static func dateTile(_ race: Race) -> DateTile {
+        let cal = TaipeiCalendar.calendar
+        let c = cal.dateComponents([.month, .day, .weekday], from: race.start)
+        // 資料的 end 是比賽最後一天的隔天（不含）。
+        let days = cal.dateComponents([.day], from: race.start, to: race.end).day ?? 1
+        let below = days > 1 ? "\(days) 天" : "週\(weekdays[c.weekday! - 1])"
+        return DateTile(month: "\(c.month!)月", day: "\(c.day!)", weekday: below)
+    }
 
     static func monthDay(_ date: Date) -> String {
         let c = TaipeiCalendar.calendar.dateComponents([.month, .day], from: date)

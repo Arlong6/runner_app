@@ -18,12 +18,24 @@ final class ReminderStore: ObservableObject {
         didSet { defaults.set(Array(announcedSent).sorted(), forKey: Keys.announcedSent) }
     }
 
+    /// 提醒時間（台北時間幾點），預設 9 點。改了之後要重排。
+    @Published var hour: Int {
+        didSet { defaults.set(hour, forKey: Keys.hour) }
+    }
+
+    /// 設提醒時的賽事名稱：賽事從資料中移除後，「我的提醒」仍看得出是哪一場。
+    private var names: [String: String] {
+        didSet { defaults.set(names, forKey: Keys.names) }
+    }
+
     private let defaults: UserDefaults
 
     private enum Keys {
         static let raceIDs = "reminders.raceIDs"
         static let wasUnannounced = "reminders.wasUnannounced"
         static let announcedSent = "reminders.announcedSent"
+        static let hour = "reminders.hour"
+        static let names = "reminders.names"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -31,17 +43,29 @@ final class ReminderStore: ObservableObject {
         raceIDs = defaults.stringArray(forKey: Keys.raceIDs) ?? []
         wasUnannounced = Set(defaults.stringArray(forKey: Keys.wasUnannounced) ?? [])
         announcedSent = Set(defaults.stringArray(forKey: Keys.announcedSent) ?? [])
+        hour = defaults.object(forKey: Keys.hour) as? Int ?? ReminderPlanner.defaultHour
+        names = defaults.dictionary(forKey: Keys.names) as? [String: String] ?? [:]
+    }
+
+    func name(for id: String) -> String? { names[id] }
+
+    /// 補上清單內場次的名稱（1.0.1 以前設的提醒沒存名稱）。
+    func rememberNames(from races: [Race]) {
+        var updated = names
+        for race in races where raceIDs.contains(race.id) { updated[race.id] = race.name }
+        if updated != names { names = updated }
     }
 
     func contains(_ id: String) -> Bool { raceIDs.contains(id) }
 
     /// 已在清單內回 true；滿 `limit` 場回 false 不加入。
     @discardableResult
-    func add(_ id: String) -> Bool {
+    func add(_ id: String, name: String? = nil) -> Bool {
         if raceIDs.contains(id) { return true }
         guard raceIDs.count < Self.limit else { return false }
         raceIDs.append(id)
         defaults.set(raceIDs, forKey: Keys.raceIDs)
+        if let name { names[id] = name }
         return true
     }
 
@@ -49,5 +73,6 @@ final class ReminderStore: ObservableObject {
         raceIDs.removeAll { $0 == id }
         defaults.set(raceIDs, forKey: Keys.raceIDs)
         wasUnannounced.remove(id)
+        names[id] = nil
     }
 }

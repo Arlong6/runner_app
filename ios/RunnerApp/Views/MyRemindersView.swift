@@ -10,14 +10,7 @@ struct MyRemindersView: View {
 
     var body: some View {
         let byID = Dictionary(store.races.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        // 有資料的依開跑日排序，資料已移除的放最後。
-        let items = reminders.raceIDs.sorted { a, b in
-            switch (byID[a], byID[b]) {
-            case let (ra?, rb?): return (ra.start, ra.id) < (rb.start, rb.id)
-            case (_?, nil): return true
-            default: return false
-            }
-        }
+        let groups = ReminderGroups.make(ids: reminders.raceIDs, races: store.races, now: model.currentDate)
 
         NavigationStack {
             List {
@@ -34,26 +27,27 @@ struct MyRemindersView: View {
                         }
                         .padding(.vertical, 4)
                     }
+                    Picker("提醒時間", selection: Binding(
+                        get: { reminders.hour },
+                        set: { hour in Task { await model.setReminderHour(hour) } }
+                    )) {
+                        ForEach(Self.hours, id: \.self) { Text(Self.hourLabel($0)).tag($0) }
+                    }
+                    .font(.subheadline)
                 }
 
-                if items.isEmpty {
+                if reminders.raceIDs.isEmpty {
                     Section {
                         Text("還沒有設提醒。到「賽事」頁點鈴鐺即可設定。")
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    Section {
-                        ForEach(items, id: \.self) { id in
-                            row(id: id, race: byID[id])
-                                .swipeActions {
-                                    Button("取消提醒", role: .destructive) {
-                                        Task { await model.removeReminder(id: id) }
-                                    }
-                                }
-                        }
-                    } footer: {
-                        Text("向左滑可取消提醒。")
-                    }
+                    group(groups.active, byID: byID, title: nil,
+                          footer: groups.awaitingRace.isEmpty && groups.ended.isEmpty ? "向左滑可取消提醒。" : nil)
+                    group(groups.awaitingRace, byID: byID, title: "報名已截止，比賽前一天提醒",
+                          footer: groups.ended.isEmpty ? "沒報到名的話，向左滑取消。" : nil)
+                    group(groups.ended, byID: byID, title: "已結束",
+                          footer: "向左滑可取消提醒。")
                 }
             }
             .navigationTitle("我的提醒")
@@ -73,34 +67,71 @@ struct MyRemindersView: View {
         #endif
     }
 
+    /// 提醒時間選項：早上 6 點到晚上 10 點。
+    static let hours = Array(6...22)
+
+    static func hourLabel(_ hour: Int) -> String {
+        let period = hour < 12 ? "早上" : hour < 18 ? "下午" : "晚上"
+        let h12 = hour > 12 ? hour - 12 : hour
+        return "\(period) \(h12):00"
+    }
+
+    @ViewBuilder
+    private func group(_ ids: [String], byID: [String: Race], title: String?, footer: String?) -> some View {
+        if !ids.isEmpty {
+            Section {
+                ForEach(ids, id: \.self) { id in
+                    row(id: id, race: byID[id])
+                        .swipeActions {
+                            Button("取消提醒", role: .destructive) {
+                                Task { await model.removeReminder(id: id) }
+                            }
+                        }
+                }
+            } header: {
+                if let title { Text(title) }
+            } footer: {
+                if let footer { Text(footer) }
+            }
+        }
+    }
+
     @ViewBuilder
     private func row(id: String, race: Race?) -> some View {
         if let race {
             let badge = SignupBadge(race: race, now: model.currentDate)
+            let finished = race.end <= TaipeiCalendar.calendar.startOfDay(for: model.currentDate)
             NavigationLink(value: race.id) {
+              HStack(alignment: .top, spacing: 12) {
+                DateTileView(tile: RaceFormat.dateTile(race), dimmed: finished || badge == .closed)
                 VStack(alignment: .leading, spacing: 6) {
-                    if badge == .closed {
-                        Text("已截止（提醒已撤銷）")
+                    if finished {
+                        Text("已比完")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
-                    } else {
+                    } else if badge != .closed {
                         SignupBadgeView(badge: badge)
                     }
                     Text(race.name)
                         .font(.headline)
-                        .foregroundStyle(badge == .closed ? Color.secondary : Color.primary)
+                        .foregroundStyle(finished ? Color.secondary : Color.primary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("\(RaceFormat.dateLine(race))  \(race.place)")
+                    Text(race.place)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-                .padding(.vertical, 4)
+              }
+              .padding(.vertical, 4)
             }
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 Text("資料已移除")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text(reminders.name(for: id) ?? "（名稱不明的賽事）")
                     .font(.headline)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("這場賽事已不在最新資料中，可向左滑取消。")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

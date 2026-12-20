@@ -13,21 +13,24 @@ struct Race: Decodable, Identifiable, Hashable {
     let status: String
     let organizer: String?
     let url: URL
+    /// 詳情頁「官方網站」連結；沒有或格式不對就是 nil。
+    let officialURL: URL?
 
     enum CodingKeys: String, CodingKey {
         case id = "cid"
         case name, start, end, place, venue, distances
         case signupStart = "signup_start"
         case deadline, status, organizer, url
+        case officialURL = "official_url"
     }
 
     init(id: String, name: String, start: Date, end: Date, place: String, venue: String? = nil,
          distances: [String] = [], signupStart: Date? = nil, deadline: Date? = nil,
-         status: String = "", organizer: String? = nil, url: URL) {
+         status: String = "", organizer: String? = nil, url: URL, officialURL: URL? = nil) {
         self.id = id; self.name = name; self.start = start; self.end = end
         self.place = place; self.venue = venue; self.distances = distances
         self.signupStart = signupStart; self.deadline = deadline; self.status = status
-        self.organizer = organizer; self.url = url
+        self.organizer = organizer; self.url = url; self.officialURL = officialURL
     }
 
     init(from decoder: Decoder) throws {
@@ -58,7 +61,15 @@ struct Race: Decodable, Identifiable, Hashable {
         status = try c.decodeIfPresent(String.self, forKey: .status) ?? ""
         organizer = try c.decodeIfPresent(String.self, forKey: .organizer)
         url = try c.decode(URL.self, forKey: .url)
+        // 壞連結不該讓整包解碼失敗：只收 http(s) 且有主機名稱的網址。
+        officialURL = (try? c.decodeIfPresent(String.self, forKey: .officialURL))
+            .flatMap { $0 }
+            .flatMap { URL(string: $0) }
+            .flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") && !($0.host ?? "").isEmpty ? $0 : nil }
     }
+
+    /// 查報名資訊用的網址：有官網用官網，否則用資料來源頁。
+    var infoURL: URL { officialURL ?? url }
 
     var sourceLabel: String {
         (url.host ?? "").contains("biji.co") ? "運動筆記" : "主辦單位官網"

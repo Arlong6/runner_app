@@ -11,8 +11,8 @@ struct RaceListView: View {
         let now = model.currentDate
         let upcoming = store.upcoming(today: now)
         let later = store.later(today: now)
-        let shownUpcoming = upcoming.filter(filter.matches)
-        let shownLater = later.filter(filter.matches)
+        let shownUpcoming = upcoming.filter { filter.matches($0, now: now) }
+        let shownLater = later.filter { filter.matches($0, now: now) }
 
         NavigationStack(path: $path) {
             List {
@@ -28,7 +28,8 @@ struct RaceListView: View {
 
                 Section("未來 3 個月") {
                     if shownUpcoming.isEmpty {
-                        Text(filter.isActive ? "沒有符合條件的賽事" : "未來 3 個月沒有賽事")
+                        Text(filter.isActive ? "沒有符合條件的賽事"
+                             : upcoming.isEmpty ? "未來 3 個月沒有賽事" : "未來 3 個月沒有可報名的賽事")
                             .foregroundStyle(.secondary)
                     }
                     ForEach(shownUpcoming) { race in
@@ -54,6 +55,7 @@ struct RaceListView: View {
                 }
             }
             .navigationTitle("最近的賽事")
+            .searchable(text: $filter.query, prompt: "搜尋賽事名稱")
             .navigationDestination(for: String.self) { RaceDetailView(raceID: $0) }
             .refreshable { await model.onLaunchOrForeground() }
         }

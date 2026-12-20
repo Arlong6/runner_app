@@ -11,8 +11,8 @@ settings:
     SWIFT_VERSION: "5.9"
     DEVELOPMENT_TEAM: "MS5DWUANB6"
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0.1"
+    CURRENT_PROJECT_VERSION: "5"
 
 targets:
   RunnerApp:
@@ -35,6 +35,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.arlongchien.RunnerApp
         PRODUCT_NAME: RunnerApp
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
@@ -42,6 +43,36 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+    dependencies:
+      - target: RunnerWidget
+
+  # 主畫面小工具：自己抓 races.json，與 App 共用賽事模型與格式化程式碼。
+  RunnerWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: RunnerWidget
+      - path: RunnerApp/Models
+      - path: RunnerApp/Views/RaceDisplay.swift
+      - path: RunnerApp/Resources/races-snapshot.json
+        buildPhase: resources
+    info:
+      path: RunnerWidget/Info.plist
+      properties:
+        CFBundleDisplayName: "跑賽提醒"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.arlongchien.RunnerApp.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
 
   RunnerAppTests:
     type: bundle.unit-test

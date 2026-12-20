@@ -37,6 +37,16 @@ final class ReminderPlannerTests: XCTestCase {
         XCTAssertTrue(ReminderPlanner.plan(for: r, now: day("2026-12-06"), announcedAlreadySent: false).isEmpty)
     }
 
+    func testUnannouncedFarRaceCanSetReminder() {
+        // 比賽在 60 天之後：報名日仍可能公布，允許設「公布時通知」。
+        XCTAssertTrue(ReminderPlanner.canSetReminder(for: race(end: "2027-02-10"), now: at("2026-12-10", 12)))
+    }
+
+    func testUnannouncedNearRaceCannotSetReminder() {
+        // 比賽在 60 天內還沒有報名日：多半已在官網報完，不給設提醒。
+        XCTAssertFalse(ReminderPlanner.canSetReminder(for: race(end: "2027-02-08"), now: at("2026-12-10", 12)))
+    }
+
     func testUnannouncedIsEmpty() {
         let r = race()
         XCTAssertTrue(ReminderPlanner.plan(for: r, now: day("2026-12-06"), announcedAlreadySent: false).isEmpty)
