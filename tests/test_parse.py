@@ -94,3 +94,15 @@ class MergeManualRacesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ParseDeadlineTests(unittest.TestCase):
+    def test_deadline_shortly_after_race_stays_in_race_year(self):
+        # cid=13305：比賽 2027/03/13，原頁報名期間 2026/12/01 ~ 2027/03/27
+        self.assertEqual(rc._parse_deadline("03-27截止", date(2027, 3, 13)), date(2027, 3, 27))
+
+    def test_cross_year_signup_rolls_back(self):
+        self.assertEqual(rc._parse_deadline("12-20截止", date(2027, 1, 10)), date(2026, 12, 20))
+
+    def test_deadline_before_race_same_year(self):
+        self.assertEqual(rc._parse_deadline("02-28截止", date(2027, 3, 13)), date(2027, 2, 28))

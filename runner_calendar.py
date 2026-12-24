@@ -100,13 +100,14 @@ def _parse_deadline(status: str, race_start: date) -> date | None:
     if not m:
         return None
     mm, dd = int(m.group(1)), int(m.group(2))
-    # 截止日在賽事年份;若月份大於賽事月份(跨年報名),退一年
+    # 截止日在賽事年份;若落在賽事之後很久(跨年報名),退一年。
+    # 少數賽事報名截止比比賽晚幾天(如 cid=13305),60 天內視為同年。
     year = race_start.year
     try:
         d = date(year, mm, dd)
     except ValueError:
         return None
-    if d > race_start:
+    if (d - race_start).days > 60:
         try:
             d = date(year - 1, mm, dd)
         except ValueError:
