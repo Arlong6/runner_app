@@ -46,10 +46,15 @@ class FieldsTest(unittest.TestCase):
     def test_valid_races_pass(self):
         self.assertEqual(dc.check_fields([_r(), _r("2", signup=None, deadline=None)]), [])
 
-    def test_deadline_after_race_start_is_flagged(self):
-        problems = dc.check_fields([_r(deadline="2027-03-20")])
+    def test_deadline_long_after_race_start_is_flagged(self):
+        # 晚 90 天:多半是年份抓錯
+        problems = dc.check_fields([_r(deadline="2027-06-12")])
         self.assertEqual(len(problems), 1)
         self.assertIn("cid=1", problems[0])
+
+    def test_deadline_shortly_after_race_start_passes(self):
+        # cid=13305 原頁就是比賽後兩週才截止報名
+        self.assertEqual(dc.check_fields([_r(deadline="2027-03-28")]), [])
 
     def test_signup_start_after_deadline_is_flagged(self):
         self.assertTrue(dc.check_fields([_r(signup="2027-01-20")]))

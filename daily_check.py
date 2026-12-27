@@ -4,7 +4,7 @@ daily_check — 每天檢查 App 讀的線上 races.json 對不對(GitHub Action
 
   1. 線上資料是否有更新(最近一次抓詳情頁的日期不早於昨天)
   2. 場次數:不低於 60,也不比約 24 小時前少 30% 以上
-  3. 欄位合理:名稱/網址齊全、cid 不重複、比賽結束不早於開始、報名開始不晚於截止、截止不晚於比賽
+  3. 欄位合理:名稱/網址齊全、cid 不重複、比賽結束不早於開始、報名開始不晚於截止、截止不晚於比賽 60 天以上
   4. 線上與 repo 的 docs/races.json 一致(部署沒卡住)
   5. 抽 5 場報名中(不夠再補 30 天內開報)的賽事,重抓運動筆記原頁比對報名日;overrides.json 校正過的欄位不比
 
@@ -71,8 +71,9 @@ def check_fields(races: list[dict]) -> list[str]:
             problems.append(f"{tag}:結束 {end} 早於開始 {start}")
         if signup and deadline and signup > deadline:
             problems.append(f"{tag}:報名開始 {signup} 晚於截止 {deadline}")
-        if deadline and deadline > start:
-            problems.append(f"{tag}:報名截止 {deadline} 晚於比賽 {start}")
+        # 少數賽事比賽後才截止報名(如 cid=13305 晚兩週);晚超過 60 天多半是年份抓錯
+        if deadline and (deadline - start).days > 60:
+            problems.append(f"{tag}:報名截止 {deadline} 晚於比賽 {start} 超過 60 天")
     return problems
 
 
