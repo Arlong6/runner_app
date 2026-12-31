@@ -25,7 +25,9 @@ final class ReminderPlannerTests: XCTestCase {
     func testSetLateOnlyRemainingAndThenDeadline() {
         let r = race(signup: "2026-12-20", deadline: "2027-01-31")
         let late = ReminderPlanner.plan(for: r, now: at("2026-12-18", 10), announcedAlreadySent: false)
-        XCTAssertEqual(late.map(\.fireDate), [at("2026-12-19", 9), at("2026-12-20", 9)])
+        // 開報提醒與截止提醒一起排（12/31 review：原本只排開報，不開 App 就收不到截止提醒）
+        XCTAssertEqual(late.map(\.fireDate), [at("2026-12-19", 9), at("2026-12-20", 9),
+                                              at("2027-01-28", 9), at("2027-01-30", 9)])
         let open = ReminderPlanner.plan(for: r, now: day("2026-12-21"), announcedAlreadySent: false)
         XCTAssertEqual(open.map(\.fireDate), [at("2027-01-28", 9), at("2027-01-30", 9)])
         XCTAssertEqual(open.map(\.id), ["runner.c1.closesIn3", "runner.c1.closesIn1"])
@@ -60,8 +62,9 @@ final class ReminderPlannerTests: XCTestCase {
     func testOpeningDayBefore9KeepsOpensToday() {
         let now = at("2026-12-20", 8)
         let withDeadline = ReminderPlanner.plan(for: race(signup: "2026-12-20", deadline: "2027-01-31"), now: now, announcedAlreadySent: false)
-        XCTAssertEqual(withDeadline.map(\.id), ["runner.c1.opensToday"])
-        XCTAssertEqual(withDeadline.map(\.fireDate), [at("2026-12-20", 9)])
+        // 1.0.2 起截止提醒一起排
+        XCTAssertEqual(withDeadline.map(\.id), ["runner.c1.opensToday", "runner.c1.closesIn3", "runner.c1.closesIn1"])
+        XCTAssertEqual(withDeadline.map(\.fireDate), [at("2026-12-20", 9), at("2027-01-28", 9), at("2027-01-30", 9)])
         let noDeadline = ReminderPlanner.plan(for: race(signup: "2026-12-20"), now: now, announcedAlreadySent: false)
         XCTAssertEqual(noDeadline.map(\.id), ["runner.c1.opensToday"])
     }

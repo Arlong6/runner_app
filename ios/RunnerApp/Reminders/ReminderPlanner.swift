@@ -26,18 +26,18 @@ enum ReminderPlanner {
         case .notYetOpen: closes = race.deadline
         case .open(let c): closes = c
         }
-        // 開報提醒（含開報當天 09:00 前）優先；排完才換成截止提醒。
+        // 開報與截止提醒一起排：開報後沒再開 App 也收得到截止提醒。
+        var opening: [PlannedNotification] = []
         if let opens = race.signupStart {
             let md = monthDay(opens)
-            let opening = build(race, anchor: opens, now: now, hour: hour, [
+            opening = build(race, anchor: opens, now: now, hour: hour, [
                 (-3, .opensIn3, "3 天後（\(md)）開放報名"),
                 (-1, .opensIn1, "明天開放報名"),
                 (0, .opensToday, "今天開放報名"),
             ])
-            if !opening.isEmpty { return opening }
         }
-        guard let closes else { return [] }
-        return build(race, anchor: closes, now: now, hour: hour, [
+        guard let closes else { return opening }
+        return opening + build(race, anchor: closes, now: now, hour: hour, [
             (-3, .closesIn3, "3 天後截止報名"),
             (-1, .closesIn1, "明天截止報名"),
         ])
@@ -56,7 +56,9 @@ enum ReminderPlanner {
             let cal = TaipeiCalendar.calendar
             let days = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: race.start).day ?? 0
             return days > unannouncedMinDaysAhead
-        case .notYetOpen, .open: return !plan(for: race, now: now, announcedAlreadySent: false, hour: hour).isEmpty
+        case .notYetOpen, .open:
+            return !plan(for: race, now: now, announcedAlreadySent: false, hour: hour).isEmpty
+                || raceEve(for: race, now: now, hour: hour) != nil
         }
     }
 

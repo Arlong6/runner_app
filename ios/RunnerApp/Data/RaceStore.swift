@@ -61,16 +61,16 @@ final class RaceStore: ObservableObject {
         }
     }
 
-    /// 進行中或未來的賽事（end ≥ 今天），start 在 `months` 個月內，依 start 排序。
+    /// 進行中或未來的賽事（最後比賽日 ≥ 今天），start 在 `months` 個月內，依 start 排序。
     func upcoming(today: Date, months: Int = 3) -> [Race] {
         let (todayStart, cutoff) = window(today: today, months: months)
-        return races.filter { $0.end >= todayStart && $0.start < cutoff }.sorted(by: Self.byStart)
+        return races.filter { $0.lastDay >= todayStart && $0.start < cutoff }.sorted(by: Self.byStart)
     }
 
     /// `months` 個月之後才開跑的賽事。
     func later(today: Date, months: Int = 3) -> [Race] {
         let (todayStart, cutoff) = window(today: today, months: months)
-        return races.filter { $0.end >= todayStart && $0.start >= cutoff }.sorted(by: Self.byStart)
+        return races.filter { $0.lastDay >= todayStart && $0.start >= cutoff }.sorted(by: Self.byStart)
     }
 
     // MARK: - Private
@@ -87,18 +87,7 @@ final class RaceStore: ObservableObject {
 
     /// 逐筆容錯解碼：壞掉的列略過、其餘照用，免得一筆壞資料讓所有人永遠無法更新。
     /// 最外層不是陣列、或一筆都解不出來時才失敗（走 fallback）。
-    private static func decode(_ data: Data) throws -> [Race] {
-        let rows = try JSONDecoder().decode([LossyRace].self, from: data).compactMap(\.race)
-        guard !rows.isEmpty else {
-            throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "no decodable races"))
-        }
-        return rows
-    }
-
-    private struct LossyRace: Decodable {
-        let race: Race?
-        init(from decoder: Decoder) throws { race = try? Race(from: decoder) }
-    }
+    private static func decode(_ data: Data) throws -> [Race] { try Race.decodeList(data) }
 
     private func loadFromDisk() {
         if let data = try? Data(contentsOf: cacheURL), let decoded = try? Self.decode(data) {

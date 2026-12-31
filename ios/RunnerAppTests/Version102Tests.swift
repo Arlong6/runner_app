@@ -122,7 +122,9 @@ final class Version102Tests: XCTestCase {
         let r = race("c1", signup: "2026-12-25", deadline: "2027-01-10")
         let fires = ReminderPlanner.plan(for: r, now: at("2026-12-18", 12), announcedAlreadySent: false, hour: 20)
             .map(\.fireDate)
-        XCTAssertEqual(fires, [at("2026-12-22", 20), at("2026-12-24", 20), at("2026-12-25", 20)])
+        // 開報 3 則＋截止 2 則（1.0.2 起一起排），全部用 20:00
+        XCTAssertEqual(fires, [at("2026-12-22", 20), at("2026-12-24", 20), at("2026-12-25", 20),
+                               at("2027-01-07", 20), at("2027-01-09", 20)])
     }
 
     func testCanSetReminderRespectsChosenHour() {

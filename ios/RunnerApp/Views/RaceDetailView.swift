@@ -18,7 +18,7 @@ struct RaceDetailView: View {
     }
 
     private func content(_ race: Race) -> some View {
-        let badge = SignupBadge(race: race, now: model.currentDate)
+        let badge = SignupBadge(race: race, now: model.currentDate, hour: model.reminderStore.hour)
         let isOn = reminders.contains(race.id)
         let urgent = badge == .closingSoon
         let tooLate = !isOn && badge != .closed

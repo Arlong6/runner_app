@@ -35,7 +35,7 @@ struct ClosingSoonProvider: TimelineProvider {
         if data == nil, let snap = Bundle.main.url(forResource: "races-snapshot", withExtension: "json") {
             data = try? Data(contentsOf: snap)
         }
-        guard let data, let races = try? JSONDecoder().decode([Race].self, from: data) else { return [] }
+        guard let data, let races = try? Race.decodeList(data) else { return [] }
         return ClosingSoon.pick(races, now: now, limit: 3)
     }
 }

@@ -19,8 +19,7 @@ enum ReminderGroups {
         var missing: [String] = []
         for id in ids {
             guard let race = byID[id] else { missing.append(id); continue }
-            // 資料的 end 是比賽最後一天的隔天（不含）。
-            if race.end <= today {
+            if race.lastDay < today {
                 result.ended.append(id)
             } else if signupPhase(of: race, today: now) == .closed {
                 result.awaitingRace.append(id)

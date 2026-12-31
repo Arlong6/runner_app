@@ -38,7 +38,7 @@ func signupPhase(of race: Race, today: Date) -> SignupPhase {
     // 「12-01截止」是截止日、不是已截止，不含任何關鍵字，故不會誤判。
     if closedKeywords.contains(where: { race.status.contains($0) }) { return .closed }
     if let deadline = race.deadline, deadline < todayStart { return .closed }
-    if race.end < todayStart { return .closed }
+    if race.lastDay < todayStart { return .closed }
 
     if let opens = race.signupStart, opens > todayStart { return .notYetOpen(opens: opens) }
     if race.signupStart == nil, race.deadline == nil || race.status.contains("報名時間未定") {

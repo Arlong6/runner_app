@@ -179,7 +179,8 @@ final class AppModelTests: XCTestCase {
         XCTAssertFalse(model.reminderStore.contains("gone"))
     }
 
-    /// 手動驗證腳本的單元版：明天開報的賽事，早上 8 點設提醒 → 待發 2 則（今天 09:00、明天 09:00）。
+    /// 手動驗證腳本的單元版：明天開報的賽事，早上 8 點設提醒 → 開報 2 則（今天 09:00、明天 09:00）
+    /// ＋截止 2 則（1.0.2 起開報與截止一起排）。
     func testRaceOpeningTomorrowSchedulesTwoPending() async {
         let row = """
         {"cid":"t","name":"T","start":"2027-03-14","end":"2027-03-15","place":"臺北市",
@@ -189,7 +190,8 @@ final class AppModelTests: XCTestCase {
         let eightAM = TaipeiCalendar.calendar.date(bySettingHour: 8, minute: 0, second: 0, of: nowDate)!
         let model = makeModel([row], now: eightAM)
         await model.tapReminder(model.raceStore.races[0])
-        XCTAssertEqual(center.pending.sorted(), ["runner.t.opensIn1", "runner.t.opensToday"])
+        XCTAssertEqual(center.pending.sorted(), ["runner.t.closesIn1", "runner.t.closesIn3",
+                                                 "runner.t.opensIn1", "runner.t.opensToday"])
     }
 
     // MARK: - I2 來不及設提醒
