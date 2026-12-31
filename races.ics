@@ -8,7 +8,7 @@ X-WR-TIMEZONE:Asia/Taipei
 BEGIN:VEVENT
 UID:race-13035@runner_app
 DTSTART;VALUE=DATE:20270109
-DTEND;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270110
 SUMMARY:🏃 2027 富邦人壽高雄馬拉松 DAY 1
 DESCRIPTION:距離: 5K / 0.15K\n地點: 高雄市\n報名: 報名時間
  未定\nhttps://running.biji.co/index.php?q=competition&act=info&cid=130
@@ -19,7 +19,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:race-13036@runner_app
 DTSTART;VALUE=DATE:20270110
-DTEND;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270111
 SUMMARY:🏃 2027 富邦人壽高雄馬拉松 DAY 2
 DESCRIPTION:距離: 42.195K / 21.0975K\n地點: 高雄市\n報名: 報名
  時間未定\nhttps://running.biji.co/index.php?q=competition&act=info&c
@@ -30,7 +30,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:race-13155@runner_app
 DTSTART;VALUE=DATE:20270110
-DTEND;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270111
 SUMMARY:🏃 2027 渣打公益臺北馬拉松
 DESCRIPTION:距離: 42.195K / 21.0975K / 12K / 3K\n地點: 臺北市\n報
  名開始: 2026/09/02\n報名截止: 2026/10/30\nhttps://running.biji.co
@@ -56,7 +56,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:race-13239@runner_app
 DTSTART;VALUE=DATE:20270117
-DTEND;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270118
 SUMMARY:🏃 2027 渣打香港馬拉松
 DESCRIPTION:距離: 42.195K / 21K / 10K / 5K\n地點: 香港\n報名: 報
  名時間未定\nhttps://running.biji.co/index.php?q=competition&act=inf
@@ -67,7 +67,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:race-13072@runner_app
 DTSTART;VALUE=DATE:20270123
-DTEND;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270124
 SUMMARY:🏃 2027 CTAU超馬系列賽 - 第三站 陽明山超級馬拉
  松
 DESCRIPTION:距離: 63K / 50K / 42.195K / 21K / 10K / 5K\n地點: 臺北
@@ -96,7 +96,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:race-fuji2026@runner_app
 DTSTART;VALUE=DATE:20261212
-DTEND;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20261213
 SUMMARY:🏃 2026 第15回 富士山馬拉松（Mt. Fuji Marathon）
 DESCRIPTION:距離: 42.195K\n地點: 日本・山梨富士河口湖\n報
  名開始: 2026/05/07\n報名截止: 2026/08/31\nhttps://mtfujimarathon.
