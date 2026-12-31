@@ -113,3 +113,11 @@ class FetchedOverrideTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TaipeiTodayTests(unittest.TestCase):
+    def test_utc_evening_is_next_day_in_taipei(self):
+        # GitHub Actions 跑在 UTC:台灣 1/1 01:00 = UTC 12/31 17:00
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 31, 17, 0, tzinfo=timezone.utc)
+        self.assertEqual(rc.taipei_today(now), date(2027, 1, 1))
