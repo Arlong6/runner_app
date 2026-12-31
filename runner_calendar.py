@@ -27,7 +27,8 @@ from concurrent.futures import ThreadPoolExecutor
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 SOURCE_URL = "https://running.biji.co/?q=competition"
 USER_AGENT = (
@@ -61,6 +62,11 @@ class Race:
     url: str = ""
     detail_checked: date | None = None  # 上次成功抓詳情頁的日期
     official_url: str = ""  # 詳情頁「官方網站」連結(主辦單位),沒有就空字串
+
+
+def taipei_today(now: datetime | None = None) -> date:
+    """台北的今天。GitHub Actions 跑在 UTC,台灣 00:00–08:00 用 taipei_today() 會少一天。"""
+    return (now or datetime.now(ZoneInfo("Asia/Taipei"))).astimezone(ZoneInfo("Asia/Taipei")).date()
 
 
 # ---------- 抓取 ----------
@@ -244,7 +250,7 @@ def enrich_signup_dates(
     targets = [r for r in races if "running.biji.co" in r.url]
     if not targets:
         return
-    today = today or date.today()
+    today = today or taipei_today()
 
     def work(r: Race) -> None:
         if _fetch_detail(r):
@@ -360,12 +366,14 @@ def build_ics(races: list[Race]) -> str:
         desc_parts.append(r.url)
         desc = "\\n".join(_esc(p) for p in desc_parts)
 
-        # 賽事當天(全天事件,DTEND 為隔天)
+        # 賽事當天(全天事件)。r.end 來自 Google 行事曆連結,本身已是「不含」的結束日;
+        # 手動賽事沒填 end 時 end == start,至少佔一天。
+        race_end = max(r.end, r.start + timedelta(days=1))
         lines += [
             "BEGIN:VEVENT",
             f"UID:race-{r.cid}@runner_app",
             f"DTSTART;VALUE=DATE:{r.start.strftime('%Y%m%d')}",
-            f"DTEND;VALUE=DATE:{(r.end + timedelta(days=1)).strftime('%Y%m%d')}",
+            f"DTEND;VALUE=DATE:{race_end.strftime('%Y%m%d')}",
             f"SUMMARY:{_esc('🏃 ' + r.name)}",
             f"DESCRIPTION:{desc}",
         ]
@@ -672,13 +680,13 @@ def main(argv: list[str]) -> int:
             c = cache.get(r.cid)
             if c:
                 _apply_cache(r, c)
-        batch = select_detail_targets(all_races, cache, date.today())
+        batch = select_detail_targets(all_races, cache, taipei_today())
         print(
             f"詳情:沿用快取 {len(all_races) - len(batch)} 場,本次補抓/重抓 {len(batch)} 場"
             "(增量,避免被擋)",
             file=sys.stderr,
         )
-        enrich_signup_dates(batch, workers=5, today=date.today())
+        enrich_signup_dates(batch, workers=5, today=taipei_today())
 
     manual = load_manual_races()
     if manual:

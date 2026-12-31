@@ -106,3 +106,23 @@ class ParseDeadlineTests(unittest.TestCase):
 
     def test_deadline_before_race_same_year(self):
         self.assertEqual(rc._parse_deadline("02-28截止", date(2027, 3, 13)), date(2027, 2, 28))
+
+
+class IcsRaceDayTests(unittest.TestCase):
+    """列表頁的 end 取自 Google 行事曆連結(dates=開始/隔天),本身就是「不含」的結束日。"""
+
+    def _dtend(self, start, end):
+        r = rc.Race(cid="1", name="R", start=start, end=end)
+        ics = rc.build_ics([r])
+        block = ics.split("UID:race-1@runner_app")[1]
+        return [ln for ln in block.splitlines() if ln.startswith("DTEND")][0]
+
+    def test_one_day_race_ends_next_day(self):
+        # 國道馬拉松 cid=13254:dates=20270307/20270308,行事曆應只佔 3/7 一天
+        self.assertEqual(self._dtend(date(2027, 3, 7), date(2027, 3, 8)), "DTEND;VALUE=DATE:20270308")
+
+    def test_multi_day_race_keeps_exclusive_end(self):
+        self.assertEqual(self._dtend(date(2027, 2, 19), date(2027, 2, 22)), "DTEND;VALUE=DATE:20270222")
+
+    def test_manual_race_without_end_still_one_day(self):
+        self.assertEqual(self._dtend(date(2027, 3, 7), date(2027, 3, 7)), "DTEND;VALUE=DATE:20270308")
