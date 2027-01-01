@@ -4,13 +4,13 @@ import Foundation
 enum SignupBadge: Equatable {
     case opens(Date)
     case open(daysLeft: Int?)
-    /// 報名中，且截止提醒都已過（截止前 1 天 09:00 之後）。
+    /// 報名中，且截止提醒都已過（截止前 1 天、提醒時間之後）。
     case closingSoon
     /// 來源沒有報名日。official：有沒有主辦單位官網連結（決定標籤怎麼說）。
     case unannounced(official: Bool)
     case closed
 
-    init(race: Race, now: Date) {
+    init(race: Race, now: Date, hour: Int = 9) {
         switch signupPhase(of: race, today: now) {
         case .notYetOpen(let opens):
             self = .opens(opens)
@@ -18,7 +18,7 @@ enum SignupBadge: Equatable {
             guard let closes else { self = .open(daysLeft: nil); return }
             let cal = TaipeiCalendar.calendar
             if let lastReminderDay = cal.date(byAdding: .day, value: -1, to: closes),
-               let lastReminder = cal.date(bySettingHour: 9, minute: 0, second: 0, of: lastReminderDay),
+               let lastReminder = cal.date(bySettingHour: hour, minute: 0, second: 0, of: lastReminderDay),
                now >= lastReminder {
                 self = .closingSoon
             } else {

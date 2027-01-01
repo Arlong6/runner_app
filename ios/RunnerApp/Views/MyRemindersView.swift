@@ -99,8 +99,8 @@ struct MyRemindersView: View {
     @ViewBuilder
     private func row(id: String, race: Race?) -> some View {
         if let race {
-            let badge = SignupBadge(race: race, now: model.currentDate)
-            let finished = race.end <= TaipeiCalendar.calendar.startOfDay(for: model.currentDate)
+            let badge = SignupBadge(race: race, now: model.currentDate, hour: model.reminderStore.hour)
+            let finished = race.lastDay < TaipeiCalendar.calendar.startOfDay(for: model.currentDate)
             NavigationLink(value: race.id) {
               HStack(alignment: .top, spacing: 12) {
                 DateTileView(tile: RaceFormat.dateTile(race), dimmed: finished || badge == .closed)

@@ -104,3 +104,27 @@ struct Race: Decodable, Identifiable, Hashable {
         "屏東縣", "宜蘭縣", "花蓮縣", "臺東縣", "台東縣", "澎湖縣", "金門縣", "連江縣",
     ]
 }
+
+extension Race {
+    /// 比賽最後一天。資料的 end 是最後一天的隔天（不含，取自 Google 行事曆連結）；
+    /// 手動賽事或舊資料 end == start 時就是 start。
+    var lastDay: Date {
+        let cal = TaipeiCalendar.calendar
+        let prev = cal.date(byAdding: .day, value: -1, to: end) ?? end
+        return max(start, prev)
+    }
+
+    /// 解碼整份 races.json，壞掉的列略過（App 與小工具共用）；一列都解不出來才丟錯。
+    static func decodeList(_ data: Data) throws -> [Race] {
+        let rows = try JSONDecoder().decode([LossyRace].self, from: data).compactMap(\.race)
+        guard !rows.isEmpty else {
+            throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "no decodable races"))
+        }
+        return rows
+    }
+
+    private struct LossyRace: Decodable {
+        let race: Race?
+        init(from decoder: Decoder) throws { race = try? Race(from: decoder) }
+    }
+}

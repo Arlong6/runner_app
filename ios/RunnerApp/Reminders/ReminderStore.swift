@@ -3,7 +3,7 @@ import Foundation
 /// 使用者設了提醒的賽事（以 cid 為鍵），只存本機 UserDefaults。
 @MainActor
 final class ReminderStore: ObservableObject {
-    /// 每場預留 3 格待發通知，20 場 = 60 格，保留 4 格給「報名日期已公布」。
+    /// 最多 20 場。每場最多 6 則（開報 3＋截止 2＋比賽前一天 1）；超過 iOS 上限時排程器保留最早的，其餘下次重排補上。
     static let limit = 20
 
     @Published private(set) var raceIDs: [String]

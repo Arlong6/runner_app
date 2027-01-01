@@ -6,10 +6,10 @@ struct RaceRow: View {
     @EnvironmentObject private var reminders: ReminderStore
 
     var body: some View {
-        let badge = SignupBadge(race: race, now: model.currentDate)
+        let badge = SignupBadge(race: race, now: model.currentDate, hour: model.reminderStore.hour)
         let isOn = reminders.contains(race.id)
         let canSet = ReminderPlanner.canSetReminder(for: race, now: model.currentDate, hour: reminders.hour)
-        let finished = race.end <= TaipeiCalendar.calendar.startOfDay(for: model.currentDate)
+        let finished = race.lastDay < TaipeiCalendar.calendar.startOfDay(for: model.currentDate)
         HStack(alignment: .top, spacing: 12) {
             DateTileView(tile: RaceFormat.dateTile(race), dimmed: badge == .closed)
             VStack(alignment: .leading, spacing: 6) {
