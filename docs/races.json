@@ -1,50 +1,5 @@
 [
 {
-"cid": "13153",
-"name": "20261226鄉鎮之美公益馬拉松—臺中后里場",
-"start": "2026-12-26",
-"end": "2026-12-27",
-"place": "臺中市",
-"distances": [
-"48.6K",
-"44K",
-"31.8K",
-"22K",
-"9.8K",
-"4.6K"
-],
-"signup_start": "2026-08-06",
-"deadline": "2026-12-05",
-"status": "已截止報名",
-"organizer": "臺灣鄉鎮之美公益協會",
-"venue": "后里車站東站(臺中市后里區圳寮路99巷)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13153",
-"detail_checked": "2026-12-12",
-"official_url": null
-},
-{
-"cid": "13190",
-"name": "2026高雄捷運蜜柑站長耶誕公益主題路跑",
-"start": "2026-12-26",
-"end": "2026-12-27",
-"place": "高雄市",
-"distances": [
-"10K",
-"4K",
-"2K"
-],
-"signup_start": "2026-10-02",
-"deadline": "2026-11-08",
-"status": "已截止報名",
-"organizer": "高雄捷運股份有限公司",
-"venue": "棧貳庫廣場(高雄市鼓山區麗興里蓬萊路)",
-"course": {},
-"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13190",
-"detail_checked": "2026-12-12",
-"official_url": null
-},
-{
 "cid": "13113",
 "name": "2026 LAVA QUEEN 台北女子二鐵賽",
 "start": "2026-12-27",
@@ -1178,6 +1133,28 @@
 "official_url": null
 },
 {
+"cid": "13311",
+"name": "2027 寵愛友善運動節",
+"start": "2027-03-14",
+"end": "2027-03-15",
+"place": "彰化縣",
+"distances": [
+"21K",
+"12K",
+"5K",
+"3K"
+],
+"signup_start": "2026-12-31",
+"deadline": "2027-02-10",
+"status": "02-10截止",
+"organizer": "彰化縣政府                            、                                中華民國舒康樂活運動協會\n                            、                                彰化縣城鄉創意發展協會",
+"venue": "彰化縣田中鎮夢想成真廊道",
+"course": {},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13311",
+"detail_checked": "2027-01-02",
+"official_url": null
+},
+{
 "cid": "13143",
 "name": "2027 高美濕地馬拉松",
 "start": "2027-03-14",
@@ -1190,13 +1167,13 @@
 "5K"
 ],
 "signup_start": "2026-10-01",
-"deadline": "2026-12-31",
-"status": "已截止報名",
+"deadline": "2027-01-10",
+"status": "01-10截止",
 "organizer": "臺中市慢跑協會",
 "venue": "臺中區漁會第二停車場(台中市清水區北堤路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13143",
-"detail_checked": "2026-12-31",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -1877,7 +1854,32 @@
 "venue": "新北市板橋區浮洲橋下廣場(新北市板橋區環河道路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13298",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
+"official_url": null
+},
+{
+"cid": "13312",
+"name": "田中馬運動小鎮「田水集超半馬」",
+"start": "2027-04-11",
+"end": "2027-04-12",
+"place": "彰化縣",
+"distances": [
+"22K"
+],
+"signup_start": null,
+"deadline": null,
+"status": "報名時間未定",
+"organizer": "中華民國舒康樂活運動協會",
+"venue": "彰化田中穀倉起義(彰化縣田中鎮興工路315號)",
+"course": {
+"terrain": "彰化田中 田園鄉間道路",
+"elevation": "平緩鄉間、起伏小",
+"difficulty": "★☆☆☆☆ 平緩好跑,以「地表最強補給」聞名",
+"highlight": "稻浪田園路線;補給有現烤乳豬、牛排、滷味、西瓜啤酒,人情味滿滿。",
+"route_url": "https://www.tianzhongmarathon.com/"
+},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13312",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -1898,7 +1900,7 @@
 "venue": "大佳河濱公園8號水門圓形廣場(臺北市中山區濱江街5號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13192",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -1959,7 +1961,7 @@
 "venue": "福容大飯店福隆（彩虹橋前廣場）(新北市貢寮區福隆里福隆街41號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13225",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -1982,7 +1984,7 @@
 "venue": "和平運動公園(臺中市和平區東關路一段松鶴二巷)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13188",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -2022,7 +2024,7 @@
 "venue": "中央球場(台中市西屯區凱旋路)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13301",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -2043,7 +2045,7 @@
 "venue": "愛情森林公園(新竹縣橫山鄉力行村中山街一段17號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13282",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -2064,7 +2066,26 @@
 "venue": "普法道濟寺(臺南市安南區淵中里本田路三段266號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13280",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
+"official_url": null
+},
+{
+"cid": "13313",
+"name": "Run For Mom 媽趣迷你馬拉松",
+"start": "2027-05-02",
+"end": "2027-05-03",
+"place": "彰化縣",
+"distances": [
+"3K"
+],
+"signup_start": null,
+"deadline": null,
+"status": "報名時間未定",
+"organizer": "中華民國舒康樂活運動協會",
+"venue": "彰高二號廣場公園(彰化縣田中鎮龍潭里高鐵三路二段520號)",
+"course": {},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13313",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -2085,7 +2106,7 @@
 "venue": "華宿濱海館(彰化縣鹿港鎮吉安一街2號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13296",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -2107,7 +2128,7 @@
 "venue": "大佳河濱公園(臺北市中山區新庄里濱江街5號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13228",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -2129,7 +2150,7 @@
 "venue": "中興會堂(南投縣南投市光榮里光榮北路1號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13208",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -2151,7 +2172,7 @@
 "venue": "將軍漁港(台南市將軍區平沙里156.157號)",
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13278",
-"detail_checked": "2027-01-01",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -2174,6 +2195,25 @@
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=13210",
 "detail_checked": "2027-01-01",
+"official_url": null
+},
+{
+"cid": "13314",
+"name": "Run For Mom 媽趣迷你馬拉松",
+"start": "2027-08-01",
+"end": "2027-08-02",
+"place": "彰化縣",
+"distances": [
+"3K"
+],
+"signup_start": null,
+"deadline": null,
+"status": "報名時間未定",
+"organizer": "中華民國舒康樂活運動協會",
+"venue": "彰高二號廣場公園(彰化縣田中鎮龍潭里高鐵三路二段520號)",
+"course": {},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13314",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {
@@ -2262,6 +2302,34 @@
 "official_url": null
 },
 {
+"cid": "13315",
+"name": "2027台灣米倉田中馬拉松",
+"start": "2027-11-14",
+"end": "2027-11-15",
+"place": "彰化縣",
+"distances": [
+"42.195K",
+"21.2K",
+"9.7K",
+"4.6K"
+],
+"signup_start": null,
+"deadline": null,
+"status": "報名時間未定",
+"organizer": "中華民國舒康樂活運動協會",
+"venue": "彰化縣田中鎮景崧文化教育園區(彰化縣田中鎮梅州里中州路一段416號)",
+"course": {
+"terrain": "彰化田中 田園鄉間道路",
+"elevation": "平緩鄉間、起伏小",
+"difficulty": "★☆☆☆☆ 平緩好跑,以「地表最強補給」聞名",
+"highlight": "稻浪田園路線;補給有現烤乳豬、牛排、滷味、西瓜啤酒,人情味滿滿。",
+"route_url": "https://www.tianzhongmarathon.com/"
+},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13315",
+"detail_checked": "2027-01-02",
+"official_url": null
+},
+{
 "cid": "13293",
 "name": "2027板橋馬拉松路跑賽",
 "start": "2027-11-14",
@@ -2344,6 +2412,27 @@
 "course": {},
 "url": "https://running.biji.co/index.php?q=competition&act=info&cid=12891",
 "detail_checked": "2026-12-31",
+"official_url": null
+},
+{
+"cid": "13310",
+"name": "2027桃園半程馬拉松 石門水庫楓半馬",
+"start": "2027-12-05",
+"end": "2027-12-06",
+"place": "桃園市",
+"distances": [
+"21K",
+"10K",
+"5K"
+],
+"signup_start": null,
+"deadline": null,
+"status": "報名時間未定",
+"organizer": "桃園市政府體育局",
+"venue": "桃園市大溪區石門水庫南苑停車場",
+"course": {},
+"url": "https://running.biji.co/index.php?q=competition&act=info&cid=13310",
+"detail_checked": "2027-01-02",
 "official_url": null
 },
 {

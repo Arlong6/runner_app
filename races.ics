@@ -94,6 +94,27 @@ TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:race-13312@runner_app
+DTSTART;VALUE=DATE:20270411
+DTEND;VALUE=DATE:20270412
+SUMMARY:🏃 田中馬運動小鎮「田水集超半馬」
+DESCRIPTION:距離: 22K\n地點: 彰化縣\n報名: 報名時間未定\nh
+ ttps://running.biji.co/index.php?q=competition&act=info&cid=13312
+LOCATION:彰化縣
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:race-13315@runner_app
+DTSTART;VALUE=DATE:20271114
+DTEND;VALUE=DATE:20271115
+SUMMARY:🏃 2027台灣米倉田中馬拉松
+DESCRIPTION:距離: 42.195K / 21.2K / 9.7K / 4.6K\n地點: 彰化縣\n報
+ 名: 報名時間未定\nhttps://running.biji.co/index.php?q=competition
+ &act=info&cid=13315
+LOCATION:彰化縣
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:race-fuji2026@runner_app
 DTSTART;VALUE=DATE:20261212
 DTEND;VALUE=DATE:20261213
